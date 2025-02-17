@@ -1,0 +1,16 @@
+{
+  "name": "auto-layout-engine",
+  "version": "0.0.0",
+  "description": "Figma-style auto layout in TypeScript",
+  "type": "module",
+  "license": "MIT",
+  "author": "typeof-mozarella",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
