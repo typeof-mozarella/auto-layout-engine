@@ -26,9 +26,10 @@ function contentSize(n: LayoutNode): Size {
   let cross = 0;
   for (const c of n.children) {
     const s = measure(c);
-    main += (row ? s.width : s.height) + gap;
+    main += row ? s.width : s.height;
     cross = Math.max(cross, row ? s.height : s.width);
   }
+  main += gap * (n.children.length - 1);
   return {
     width: (row ? main : cross) + p.left + p.right,
     height: (row ? cross : main) + p.top + p.bottom,

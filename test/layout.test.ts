@@ -62,6 +62,19 @@ describe('hug', () => {
     expect(rect(b)).toEqual([0, 0, 100, 60]);
   });
 
+  it('counts gaps between children only', () => {
+    const b = layout({
+      type: 'frame',
+      gap: 8,
+      children: [
+        { type: 'box', width: 10, height: 10 },
+        { type: 'box', width: 10, height: 10 },
+        { type: 'box', width: 10, height: 10 },
+      ],
+    });
+    expect(b.width).toBe(46);
+  });
+
   it('nested hug frames', () => {
     const b = layout({
       type: 'frame',
