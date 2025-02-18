@@ -59,9 +59,19 @@ function place(node: LayoutNode, x: number, y: number, size: Size): LayoutBox {
   const innerMain = row ? size.width - p.left - p.right : size.height - p.top - p.bottom;
   const innerCross = row ? size.height - p.top - p.bottom : size.width - p.left - p.right;
   const sizes = node.children.map(measure);
+  const mainKey = row ? 'width' : 'height';
   const used =
     sizes.reduce((s, c) => s + (row ? c.width : c.height), 0) + gap * (sizes.length - 1);
-  let cursor = (row ? p.left : p.top) + offset(innerMain - used, node.align);
+
+  // fill children split whatever is left, evenly
+  const fills = node.children.filter((c) => c[mainKey] === 'fill').length;
+  const share = fills ? Math.max(0, innerMain - used) / fills : 0;
+  node.children.forEach((c, i) => {
+    if (c[mainKey] === 'fill') sizes[i] = { ...sizes[i], [mainKey]: share };
+  });
+  const usedAfter = used + share * fills;
+
+  let cursor = (row ? p.left : p.top) + offset(innerMain - usedAfter, node.align);
   node.children.forEach((child, i) => {
     const s = sizes[i];
     const cross = (row ? p.top : p.left) + offset(innerCross - (row ? s.height : s.width), node.crossAlign);

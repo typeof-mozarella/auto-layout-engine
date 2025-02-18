@@ -115,3 +115,38 @@ describe('alignment', () => {
     ]);
   });
 });
+
+describe('fill', () => {
+  it('splits the leftover space', () => {
+    const b = layout({
+      type: 'frame',
+      width: 200,
+      height: 40,
+      gap: 10,
+      children: [
+        { type: 'box', width: 'fill', height: 40 },
+        { type: 'box', width: 50, height: 40 },
+        { type: 'box', width: 'fill', height: 40 },
+      ],
+    });
+    expect(b.children.map(rect)).toEqual([
+      [0, 0, 65, 40],
+      [75, 0, 50, 40],
+      [135, 0, 65, 40],
+    ]);
+  });
+
+  it('gets nothing when fixed children already overflow', () => {
+    const b = layout({
+      type: 'frame',
+      direction: 'column',
+      width: 40,
+      height: 40,
+      children: [
+        { type: 'box', width: 40, height: 60 },
+        { type: 'box', width: 40, height: 'fill' },
+      ],
+    });
+    expect(b.children[1].height).toBe(0);
+  });
+});
