@@ -76,3 +76,42 @@ describe('hug', () => {
     expect(rect(b.children[0])).toEqual([4, 4, 24, 24]);
   });
 });
+
+describe('alignment', () => {
+  const kids = [
+    { type: 'box', width: 20, height: 10 },
+    { type: 'box', width: 20, height: 30 },
+  ] as const;
+
+  it('center / center', () => {
+    const b = layout({
+      type: 'frame',
+      width: 100,
+      height: 50,
+      align: 'center',
+      crossAlign: 'center',
+      children: [...kids],
+    });
+    expect(b.children.map(rect)).toEqual([
+      [30, 20, 20, 10],
+      [50, 10, 20, 30],
+    ]);
+  });
+
+  it('end / end in a column', () => {
+    const b = layout({
+      type: 'frame',
+      direction: 'column',
+      width: 100,
+      height: 100,
+      gap: 5,
+      align: 'end',
+      crossAlign: 'end',
+      children: [...kids],
+    });
+    expect(b.children.map(rect)).toEqual([
+      [80, 55, 20, 10],
+      [80, 70, 20, 30],
+    ]);
+  });
+});

@@ -1,4 +1,4 @@
-import type { FrameNode, LayoutBox, LayoutNode, Padding } from './types.js';
+import type { Align, FrameNode, LayoutBox, LayoutNode, Padding } from './types.js';
 
 interface Size {
   width: number;
@@ -45,6 +45,9 @@ function measure(n: LayoutNode): Size {
   };
 }
 
+const offset = (free: number, a: Align = 'start') =>
+  a === 'start' ? 0 : a === 'center' ? free / 2 : free;
+
 function place(node: LayoutNode, x: number, y: number, size: Size): LayoutBox {
   const box: LayoutBox = { node, x, y, width: size.width, height: size.height, children: [] };
   if (node.id) box.id = node.id;
@@ -53,12 +56,18 @@ function place(node: LayoutNode, x: number, y: number, size: Size): LayoutBox {
   const p = padding(node);
   const row = isRow(node);
   const gap = node.gap ?? 0;
-  let cursor = row ? p.left : p.top;
-  for (const child of node.children) {
-    const s = measure(child);
-    box.children.push(place(child, row ? cursor : p.left, row ? p.top : cursor, s));
+  const innerMain = row ? size.width - p.left - p.right : size.height - p.top - p.bottom;
+  const innerCross = row ? size.height - p.top - p.bottom : size.width - p.left - p.right;
+  const sizes = node.children.map(measure);
+  const used =
+    sizes.reduce((s, c) => s + (row ? c.width : c.height), 0) + gap * (sizes.length - 1);
+  let cursor = (row ? p.left : p.top) + offset(innerMain - used, node.align);
+  node.children.forEach((child, i) => {
+    const s = sizes[i];
+    const cross = (row ? p.top : p.left) + offset(innerCross - (row ? s.height : s.width), node.crossAlign);
+    box.children.push(place(child, row ? cursor : cross, row ? cross : cursor, s));
     cursor += (row ? s.width : s.height) + gap;
-  }
+  });
   return box;
 }
 

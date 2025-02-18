@@ -1,5 +1,6 @@
 export type Sizing = number | 'hug' | 'fill';
 export type Direction = 'row' | 'column';
+export type Align = 'start' | 'center' | 'end';
 
 export interface Padding {
   top: number;
@@ -19,6 +20,10 @@ export interface FrameNode extends NodeBase {
   direction?: Direction;
   gap?: number;
   padding?: number | Padding;
+  /** along the direction */
+  align?: Align;
+  /** across the direction */
+  crossAlign?: Align;
   children?: LayoutNode[];
 }
 
