@@ -221,3 +221,23 @@ describe('min / max', () => {
     expect(b.children.map((c) => c.width)).toEqual([200, 100]);
   });
 });
+
+describe('fill across', () => {
+  it('stretches to the inner size', () => {
+    const b = layout({
+      type: 'frame',
+      width: 100,
+      height: 60,
+      padding: 5,
+      crossAlign: 'center',
+      children: [
+        { type: 'box', width: 20, height: 'fill' },
+        { type: 'box', width: 20, height: 'fill', maxHeight: 30 },
+      ],
+    });
+    expect(b.children.map(rect)).toEqual([
+      [5, 5, 20, 50],
+      [25, 15, 20, 30],
+    ]);
+  });
+});

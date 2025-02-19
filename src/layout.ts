@@ -82,6 +82,13 @@ function place(node: LayoutNode, x: number, y: number, size: Size): LayoutBox {
     gap,
   );
   mains.forEach((v, i) => (sizes[i] = { ...sizes[i], [mainKey]: v }));
+  // fill across the direction = stretch to the frame
+  const crossKey = row ? 'height' : 'width';
+  node.children.forEach((c, i) => {
+    if (c[crossKey] !== 'fill') return;
+    const v = row ? clampH(c, innerCross) : clampW(c, innerCross);
+    sizes[i] = { ...sizes[i], [crossKey]: v };
+  });
   const usedAfter = mains.reduce((s, v) => s + v, 0) + gap * (mains.length - 1);
 
   let cursor = row ? p.left : p.top;
