@@ -163,3 +163,32 @@ describe('fill', () => {
     expect(b.children[1].height).toBe(0);
   });
 });
+
+describe('space between', () => {
+  it('spreads children', () => {
+    const b = layout({
+      type: 'frame',
+      width: 100,
+      height: 10,
+      gap: 'auto',
+      children: [
+        { type: 'box', width: 10, height: 10 },
+        { type: 'box', width: 10, height: 10 },
+        { type: 'box', width: 10, height: 10 },
+      ],
+    });
+    expect(b.children.map((c) => c.x)).toEqual([0, 45, 90]);
+  });
+
+  it('single child stays at the start', () => {
+    const b = layout({
+      type: 'frame',
+      width: 100,
+      height: 10,
+      gap: 'auto',
+      align: 'end',
+      children: [{ type: 'box', width: 10, height: 10 }],
+    });
+    expect(b.children[0].x).toBe(0);
+  });
+});

@@ -15,13 +15,14 @@ function padding(n: LayoutNode): Padding {
 }
 
 const isRow = (n: FrameNode) => (n.direction ?? 'row') === 'row';
+const numGap = (n: FrameNode) => (n.gap === 'auto' ? 0 : (n.gap ?? 0));
 
 /** size of the content (children + padding), what 'hug' resolves to */
 function contentSize(n: LayoutNode): Size {
   if (n.type !== 'frame' || !n.children?.length) return { width: 0, height: 0 };
   const p = padding(n);
   const row = isRow(n);
-  const gap = n.gap ?? 0;
+  const gap = numGap(n);
   let main = 0;
   let cross = 0;
   for (const c of n.children) {
@@ -56,7 +57,7 @@ function place(node: LayoutNode, x: number, y: number, size: Size): LayoutBox {
 
   const p = padding(node);
   const row = isRow(node);
-  const gap = node.gap ?? 0;
+  let gap = numGap(node);
   const innerMain = row ? size.width - p.left - p.right : size.height - p.top - p.bottom;
   const innerCross = row ? size.height - p.top - p.bottom : size.width - p.left - p.right;
   const sizes = node.children.map(measure);
@@ -72,7 +73,13 @@ function place(node: LayoutNode, x: number, y: number, size: Size): LayoutBox {
   });
   const usedAfter = used + share * fills;
 
-  let cursor = (row ? p.left : p.top) + offset(innerMain - usedAfter, node.align);
+  let cursor = row ? p.left : p.top;
+  const free = innerMain - usedAfter;
+  if (node.gap === 'auto') {
+    if (free > 0 && sizes.length > 1) gap = free / (sizes.length - 1);
+  } else {
+    cursor += offset(free, node.align);
+  }
   node.children.forEach((child, i) => {
     const s = sizes[i];
     const cross = (row ? p.top : p.left) + offset(innerCross - (row ? s.height : s.width), node.crossAlign);

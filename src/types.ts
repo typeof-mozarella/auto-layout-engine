@@ -18,7 +18,8 @@ interface NodeBase {
 export interface FrameNode extends NodeBase {
   type: 'frame';
   direction?: Direction;
-  gap?: number;
+  /** 'auto' spreads children out (space-between) */
+  gap?: number | 'auto';
   padding?: number | Padding;
   /** along the direction */
   align?: Align;
