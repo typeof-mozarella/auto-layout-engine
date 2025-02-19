@@ -1,3 +1,4 @@
+import { resolveFlexibleLengths } from './flex.js';
 import type { Align, FrameNode, LayoutBox, LayoutNode, Padding } from './types.js';
 
 interface Size {
@@ -67,32 +68,21 @@ function place(node: LayoutNode, x: number, y: number, size: Size): LayoutBox {
   const innerCross = row ? size.height - p.top - p.bottom : size.width - p.left - p.right;
   const sizes = node.children.map(measure);
   const mainKey = row ? 'width' : 'height';
-  const used =
-    sizes.reduce((s, c) => s + (row ? c.width : c.height), 0) + gap * (sizes.length - 1);
-
-  // fill children split whatever is left, evenly
-  let usedAfter = used;
-  // wip: give what a clamped item couldn't take to the others
-  let left = Math.max(0, innerMain - used);
-  let open = node.children.map((c) => c[mainKey] === 'fill');
-  while (open.some(Boolean)) {
-    const per = left / open.filter(Boolean).length;
-    const next = open.slice();
-    node.children.forEach((c, i) => {
-      if (!open[i]) return;
-      const v = row ? clampW(c, per) : clampH(c, per);
-      sizes[i] = { ...sizes[i], [mainKey]: v };
-      if (v !== per) {
-        next[i] = false;
-        left -= v;
-      }
-    });
-    if (next.every((o, i) => o === open[i])) break;
-    open = next;
-  }
-  node.children.forEach((c, i) => {
-    if (c[mainKey] === 'fill') usedAfter += row ? sizes[i].width : sizes[i].height;
-  });
+  const mains = resolveFlexibleLengths(
+    node.children.map((c, i) => {
+      const fill = c[mainKey] === 'fill';
+      return {
+        base: fill ? 0 : sizes[i][mainKey],
+        min: (row ? c.minWidth : c.minHeight) ?? 0,
+        max: (row ? c.maxWidth : c.maxHeight) ?? Infinity,
+        grow: fill ? 1 : 0,
+      };
+    }),
+    innerMain,
+    gap,
+  );
+  mains.forEach((v, i) => (sizes[i] = { ...sizes[i], [mainKey]: v }));
+  const usedAfter = mains.reduce((s, v) => s + v, 0) + gap * (mains.length - 1);
 
   let cursor = row ? p.left : p.top;
   const free = innerMain - usedAfter;

@@ -1,0 +1,51 @@
+/** One item on a line, sizes along the main axis. */
+export interface FlexItem {
+  base: number;
+  min: number;
+  max: number;
+  grow: number;
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+
+/**
+ * "Resolving Flexible Lengths" from css-flexbox §9.7, only the growing half:
+ * fixed and hug children never flex, fill children start at 0 and grow,
+ * so there is never anything to shrink.
+ */
+export function resolveFlexibleLengths(items: FlexItem[], inner: number, gap: number): number[] {
+  const n = items.length;
+  const gaps = gap * Math.max(0, n - 1);
+  const hyp = items.map((it) => clamp(it.base, it.min, it.max));
+  const growing = hyp.reduce((s, h) => s + h, 0) + gaps < inner;
+
+  const target = hyp.slice();
+  const frozen = items.map((it, i) => !growing || it.grow === 0 || it.base > hyp[i]);
+  const used = () => items.reduce((s, it, i) => s + (frozen[i] ? target[i] : it.base), 0) + gaps;
+  const initialFree = inner - used();
+
+  // every round freezes at least one item, so n rounds is enough
+  for (let round = 0; round <= n; round++) {
+    if (frozen.every(Boolean)) break;
+    let free = inner - used();
+    const sumGrow = items.reduce((s, it, i) => s + (frozen[i] ? 0 : it.grow), 0);
+    if (sumGrow < 1 && Math.abs(initialFree * sumGrow) < Math.abs(free)) free = initialFree * sumGrow;
+
+    let violation = 0;
+    const diff = items.map(() => 0);
+    items.forEach((it, i) => {
+      if (frozen[i]) return;
+      const raw = it.base + (free * it.grow) / sumGrow;
+      target[i] = clamp(raw, it.min, it.max);
+      diff[i] = target[i] - raw;
+      violation += diff[i];
+    });
+    items.forEach((_, i) => {
+      if (frozen[i]) return;
+      if (violation === 0 || (violation > 0 && diff[i] > 0) || (violation < 0 && diff[i] < 0)) {
+        frozen[i] = true;
+      }
+    });
+  }
+  return target;
+}
