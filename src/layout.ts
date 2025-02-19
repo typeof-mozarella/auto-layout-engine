@@ -37,13 +37,18 @@ function contentSize(n: LayoutNode): Size {
   };
 }
 
+const clampW = (n: LayoutNode, v: number) =>
+  Math.min(Math.max(v, n.minWidth ?? 0), n.maxWidth ?? Infinity);
+const clampH = (n: LayoutNode, v: number) =>
+  Math.min(Math.max(v, n.minHeight ?? 0), n.maxHeight ?? Infinity);
+
 function measure(n: LayoutNode): Size {
   const w = n.width ?? 'hug';
   const h = n.height ?? 'hug';
   const content = w === 'hug' || h === 'hug' ? contentSize(n) : { width: 0, height: 0 };
   return {
-    width: typeof w === 'number' ? w : w === 'hug' ? content.width : 0,
-    height: typeof h === 'number' ? h : h === 'hug' ? content.height : 0,
+    width: clampW(n, typeof w === 'number' ? w : w === 'hug' ? content.width : 0),
+    height: clampH(n, typeof h === 'number' ? h : h === 'hug' ? content.height : 0),
   };
 }
 
@@ -68,10 +73,13 @@ function place(node: LayoutNode, x: number, y: number, size: Size): LayoutBox {
   // fill children split whatever is left, evenly
   const fills = node.children.filter((c) => c[mainKey] === 'fill').length;
   const share = fills ? Math.max(0, innerMain - used) / fills : 0;
+  let usedAfter = used;
   node.children.forEach((c, i) => {
-    if (c[mainKey] === 'fill') sizes[i] = { ...sizes[i], [mainKey]: share };
+    if (c[mainKey] !== 'fill') return;
+    const v = row ? clampW(c, share) : clampH(c, share);
+    usedAfter += v - (row ? sizes[i].width : sizes[i].height);
+    sizes[i] = { ...sizes[i], [mainKey]: v };
   });
-  const usedAfter = used + share * fills;
 
   let cursor = row ? p.left : p.top;
   const free = innerMain - usedAfter;

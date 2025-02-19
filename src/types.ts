@@ -13,6 +13,10 @@ interface NodeBase {
   id?: string;
   width?: Sizing;
   height?: Sizing;
+  minWidth?: number;
+  maxWidth?: number;
+  minHeight?: number;
+  maxHeight?: number;
 }
 
 export interface FrameNode extends NodeBase {
