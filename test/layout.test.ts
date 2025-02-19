@@ -192,3 +192,32 @@ describe('space between', () => {
     expect(b.children[0].x).toBe(0);
   });
 });
+
+describe('min / max', () => {
+  it('hands the rest to other fill items when one hits max', () => {
+    const b = layout({
+      type: 'frame',
+      width: 300,
+      height: 10,
+      children: [
+        { type: 'box', width: 'fill', maxWidth: 50, height: 10 },
+        { type: 'box', width: 'fill', height: 10 },
+        { type: 'box', width: 'fill', height: 10 },
+      ],
+    });
+    expect(b.children.map((c) => c.width)).toEqual([50, 125, 125]);
+  });
+
+  it('min-width pushes the others down', () => {
+    const b = layout({
+      type: 'frame',
+      width: 300,
+      height: 10,
+      children: [
+        { type: 'box', width: 'fill', minWidth: 200, height: 10 },
+        { type: 'box', width: 'fill', height: 10 },
+      ],
+    });
+    expect(b.children.map((c) => c.width)).toEqual([200, 100]);
+  });
+});
