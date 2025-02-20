@@ -35,6 +35,41 @@ describe('text', () => {
     expect([b.width, b.height]).toEqual([50, 40]);
   });
 
+  it('fill width text wraps at the width it gets', () => {
+    const b = layout(
+      {
+        type: 'frame',
+        width: 120,
+        padding: 10,
+        gap: 10,
+        crossAlign: 'center',
+        children: [
+          { type: 'box', width: 20, height: 20 },
+          { type: 'text', text: 'one two three', width: 'fill' },
+        ],
+      },
+      { measureText },
+    );
+    // 70px for the text -> "one two" / "three"
+    expect(b.children[1].width).toBe(70);
+    expect(b.children[1].height).toBe(40);
+    expect(b.height).toBe(60);
+    expect(b.children[0].y).toBe(20);
+  });
+
+  it('column: stretched text wraps at the frame width', () => {
+    const b = layout(
+      {
+        type: 'frame',
+        direction: 'column',
+        width: 60,
+        children: [{ type: 'text', text: 'aa bb cc', width: 'fill' }],
+      },
+      { measureText },
+    );
+    expect(b.height).toBe(40);
+  });
+
   it('per-node measure wins', () => {
     const b = layout(
       { type: 'text', text: 'x', measure: () => ({ width: 7, height: 9 }) },

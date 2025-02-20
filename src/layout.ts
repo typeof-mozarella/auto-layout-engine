@@ -1,4 +1,4 @@
-import { resolveFlexibleLengths } from './flex.js';
+import { resolveFlexibleLengths, type FlexItem } from './flex.js';
 import type {
   Align,
   FrameNode,
@@ -10,6 +10,9 @@ import type {
   TextNode,
 } from './types.js';
 
+// Two passes: widths never depend on heights, but heights do depend on widths
+// (wrapped text), so every width is settled before anything asks for a height.
+
 let opts: LayoutOptions = {};
 
 function measureText(n: TextNode, maxWidth: number | undefined): Size {
@@ -18,8 +21,10 @@ function measureText(n: TextNode, maxWidth: number | undefined): Size {
   return fn(n, maxWidth);
 }
 
+const ZERO: Padding = { top: 0, right: 0, bottom: 0, left: 0 };
+
 function padding(n: LayoutNode): Padding {
-  if (n.type !== 'frame' || n.padding === undefined) return { top: 0, right: 0, bottom: 0, left: 0 };
+  if (n.type !== 'frame' || n.padding === undefined) return ZERO;
   if (typeof n.padding === 'number') {
     const p = n.padding;
     return { top: p, right: p, bottom: p, left: p };
@@ -27,101 +32,150 @@ function padding(n: LayoutNode): Padding {
   return n.padding;
 }
 
+const padX = (n: LayoutNode) => padding(n).left + padding(n).right;
+const padY = (n: LayoutNode) => padding(n).top + padding(n).bottom;
 const isRow = (n: FrameNode) => (n.direction ?? 'row') === 'row';
 const numGap = (n: FrameNode) => (n.gap === 'auto' ? 0 : (n.gap ?? 0));
-
-/** size of the content (children + padding), what 'hug' resolves to */
-function contentSize(n: LayoutNode): Size {
-  if (n.type !== 'frame' || !n.children?.length) return { width: 0, height: 0 };
-  const p = padding(n);
-  const row = isRow(n);
-  const gap = numGap(n);
-  let main = 0;
-  let cross = 0;
-  for (const c of n.children) {
-    const s = measure(c);
-    main += row ? s.width : s.height;
-    cross = Math.max(cross, row ? s.height : s.width);
-  }
-  main += gap * (n.children.length - 1);
-  return {
-    width: (row ? main : cross) + p.left + p.right,
-    height: (row ? cross : main) + p.top + p.bottom,
-  };
-}
+const kids = (n: LayoutNode) => (n.type === 'frame' ? (n.children ?? []) : []);
+const W = (n: LayoutNode) => n.width ?? 'hug';
+const H = (n: LayoutNode) => n.height ?? 'hug';
 
 const clampW = (n: LayoutNode, v: number) =>
   Math.min(Math.max(v, n.minWidth ?? 0), n.maxWidth ?? Infinity);
 const clampH = (n: LayoutNode, v: number) =>
   Math.min(Math.max(v, n.minHeight ?? 0), n.maxHeight ?? Infinity);
 
-function measure(n: LayoutNode): Size {
-  const w = n.width ?? 'hug';
-  const h = n.height ?? 'hug';
-  let content = { width: 0, height: 0 };
-  if (n.type === 'text') content = measureText(n, typeof w === 'number' ? w : undefined);
-  else if (w === 'hug' || h === 'hug') content = contentSize(n);
-  return {
-    width: clampW(n, typeof w === 'number' ? w : w === 'hug' ? content.width : 0),
-    height: clampH(n, typeof h === 'number' ? h : h === 'hug' ? content.height : 0),
-  };
-}
-
 const offset = (free: number, a: Align = 'start') =>
   a === 'start' ? 0 : a === 'center' ? free / 2 : free;
 
-function place(node: LayoutNode, x: number, y: number, size: Size): LayoutBox {
-  const box: LayoutBox = { node, x, y, width: size.width, height: size.height, children: [] };
-  if (node.id) box.id = node.id;
-  if (node.type !== 'frame' || !node.children) return box;
-
-  const p = padding(node);
-  const row = isRow(node);
-  let gap = numGap(node);
-  const innerMain = row ? size.width - p.left - p.right : size.height - p.top - p.bottom;
-  const innerCross = row ? size.height - p.top - p.bottom : size.width - p.left - p.right;
-  const sizes = node.children.map(measure);
-  const mainKey = row ? 'width' : 'height';
-  const mains = resolveFlexibleLengths(
-    node.children.map((c, i) => {
-      const fill = c[mainKey] === 'fill';
-      return {
-        base: fill ? 0 : sizes[i][mainKey],
-        min: (row ? c.minWidth : c.minHeight) ?? 0,
-        max: (row ? c.maxWidth : c.maxHeight) ?? Infinity,
-        grow: fill ? 1 : 0,
-      };
-    }),
-    innerMain,
-    gap,
-  );
-  mains.forEach((v, i) => (sizes[i] = { ...sizes[i], [mainKey]: v }));
-  // fill across the direction = stretch to the frame
-  const crossKey = row ? 'height' : 'width';
-  node.children.forEach((c, i) => {
-    if (c[crossKey] !== 'fill') return;
-    const v = row ? clampH(c, innerCross) : clampW(c, innerCross);
-    sizes[i] = { ...sizes[i], [crossKey]: v };
-  });
-  const usedAfter = mains.reduce((s, v) => s + v, 0) + gap * (mains.length - 1);
-
-  let cursor = row ? p.left : p.top;
-  const free = innerMain - usedAfter;
-  if (node.gap === 'auto') {
-    if (free > 0 && sizes.length > 1) gap = free / (sizes.length - 1);
-  } else {
-    cursor += offset(free, node.align);
+/** width of the content box with nothing constraining it */
+function contentWidth(n: LayoutNode): number {
+  if (n.type === 'text') return measureText(n, undefined).width;
+  if (n.type === 'box') return 0;
+  const cs = kids(n);
+  if (isRow(n)) {
+    return cs.reduce((s, c) => s + intrinsicWidth(c), 0) + numGap(n) * Math.max(0, cs.length - 1);
   }
-  node.children.forEach((child, i) => {
-    const s = sizes[i];
-    const cross = (row ? p.top : p.left) + offset(innerCross - (row ? s.height : s.width), node.crossAlign);
-    box.children.push(place(child, row ? cursor : cross, row ? cross : cursor, s));
-    cursor += (row ? s.width : s.height) + gap;
+  return cs.reduce((m, c) => Math.max(m, intrinsicWidth(c)), 0);
+}
+
+/** how wide a node wants to be, border box */
+function intrinsicWidth(n: LayoutNode): number {
+  const w = W(n);
+  return clampW(n, typeof w === 'number' ? w : contentWidth(n) + padX(n));
+}
+
+/** content box height at a given border box width */
+function contentHeight(n: LayoutNode, width: number): number {
+  if (n.type === 'text') return measureText(n, width).height;
+  if (n.type === 'box') return 0;
+  const inner = width - padX(n);
+  const cs = kids(n);
+  if (isRow(n)) {
+    const widths = rowWidths(n, inner);
+    return cs.reduce((m, c, i) => Math.max(m, hypHeight(c, widths[i], false)), 0);
+  }
+  return (
+    cs.reduce((s, c) => s + hypHeight(c, crossWidth(c, inner), true), 0) +
+    numGap(n) * Math.max(0, cs.length - 1)
+  );
+}
+
+/** height before flexing; `main` = the parent is a column */
+function hypHeight(n: LayoutNode, width: number, main: boolean): number {
+  const h = H(n);
+  if (typeof h === 'number') return clampH(n, h);
+  if (h === 'fill' && main) return clampH(n, 0);
+  return clampH(n, contentHeight(n, width) + padY(n));
+}
+
+function crossWidth(c: LayoutNode, inner: number) {
+  const w = W(c);
+  if (typeof w === 'number') return clampW(c, w);
+  if (w === 'fill') return clampW(c, inner);
+  return intrinsicWidth(c);
+}
+
+function rowWidths(n: FrameNode, inner: number) {
+  const items: FlexItem[] = kids(n).map((c) => {
+    const w = W(c);
+    return {
+      base: w === 'fill' ? 0 : intrinsicWidth(c),
+      min: c.minWidth ?? 0,
+      max: c.maxWidth ?? Infinity,
+      grow: w === 'fill' ? 1 : 0,
+    };
   });
+  return resolveFlexibleLengths(items, inner, numGap(n));
+}
+
+function columnHeights(n: FrameNode, inner: number, widths: number[]) {
+  const items: FlexItem[] = kids(n).map((c, i) => {
+    const h = H(c);
+    return {
+      base: h === 'fill' ? 0 : hypHeight(c, widths[i], true),
+      min: c.minHeight ?? 0,
+      max: c.maxHeight ?? Infinity,
+      grow: h === 'fill' ? 1 : 0,
+    };
+  });
+  return resolveFlexibleLengths(items, inner, numGap(n));
+}
+
+/** main axis offsets, including space-between */
+function positions(n: FrameNode, sizes: number[], inner: number) {
+  const gap = numGap(n);
+  const free = inner - sizes.reduce((s, v) => s + v, 0) - gap * Math.max(0, sizes.length - 1);
+  let pos = 0;
+  let between = gap;
+  if (n.gap === 'auto') {
+    if (free > 0 && sizes.length > 1) between = free / (sizes.length - 1);
+  } else pos = offset(free, n.align);
+  return sizes.map((s) => {
+    const at = pos;
+    pos += s + between;
+    return at;
+  });
+}
+
+function place(n: LayoutNode, x: number, y: number, w: number, h: number): LayoutBox {
+  const box: LayoutBox = { node: n, x, y, width: w, height: h, children: [] };
+  if (n.id !== undefined) box.id = n.id;
+  if (n.type !== 'frame' || !n.children?.length) return box;
+  const p = padding(n);
+  const innerW = w - p.left - p.right;
+  const innerH = h - p.top - p.bottom;
+
+  if (isRow(n)) {
+    const widths = rowWidths(n, innerW);
+    const xs = positions(n, widths, innerW);
+    n.children.forEach((c, i) => {
+      const ch = H(c);
+      const hh =
+        typeof ch === 'number'
+          ? clampH(c, ch)
+          : ch === 'fill'
+            ? clampH(c, innerH)
+            : clampH(c, contentHeight(c, widths[i]) + padY(c));
+      const cy = offset(innerH - hh, n.crossAlign);
+      box.children.push(place(c, p.left + xs[i], p.top + cy, widths[i], hh));
+    });
+  } else {
+    const widths = n.children.map((c) => crossWidth(c, innerW));
+    const heights = columnHeights(n, innerH, widths);
+    const ys = positions(n, heights, innerH);
+    n.children.forEach((c, i) => {
+      const cx = offset(innerW - widths[i], n.crossAlign);
+      box.children.push(place(c, p.left + cx, p.top + ys[i], widths[i], heights[i]));
+    });
+  }
   return box;
 }
 
 export function layout(root: LayoutNode, options: LayoutOptions = {}): LayoutBox {
   opts = options;
-  return place(root, 0, 0, measure(root));
+  const w = intrinsicWidth(root);
+  const h = H(root);
+  const height = typeof h === 'number' ? clampH(root, h) : clampH(root, contentHeight(root, w) + padY(root));
+  return place(root, 0, 0, w, height);
 }
