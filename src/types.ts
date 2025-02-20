@@ -36,7 +36,32 @@ export interface BoxNode extends NodeBase {
   type: 'box';
 }
 
-export type LayoutNode = FrameNode | BoxNode;
+export interface TextNode extends NodeBase {
+  type: 'text';
+  text: string;
+  fontFamily?: string;
+  fontSize?: number;
+  lineHeight?: number;
+  /** overrides LayoutOptions.measureText for this node */
+  measure?: MeasureFn;
+}
+
+export type LayoutNode = FrameNode | BoxNode | TextNode;
+
+export interface Size {
+  width: number;
+  height: number;
+}
+
+/**
+ * Text measuring is left to the caller (canvas, DOM, a font library...).
+ * maxWidth undefined = unconstrained, i.e. one line.
+ */
+export type MeasureFn = (node: TextNode, maxWidth: number | undefined) => Size;
+
+export interface LayoutOptions {
+  measureText?: MeasureFn;
+}
 
 export interface LayoutBox {
   node: LayoutNode;

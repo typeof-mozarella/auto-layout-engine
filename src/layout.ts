@@ -1,9 +1,21 @@
 import { resolveFlexibleLengths } from './flex.js';
-import type { Align, FrameNode, LayoutBox, LayoutNode, Padding } from './types.js';
+import type {
+  Align,
+  FrameNode,
+  LayoutBox,
+  LayoutNode,
+  LayoutOptions,
+  Padding,
+  Size,
+  TextNode,
+} from './types.js';
 
-interface Size {
-  width: number;
-  height: number;
+let opts: LayoutOptions = {};
+
+function measureText(n: TextNode, maxWidth: number | undefined): Size {
+  const fn = n.measure ?? opts.measureText;
+  if (!fn) throw new Error('text node needs a measure function (LayoutOptions.measureText)');
+  return fn(n, maxWidth);
 }
 
 function padding(n: LayoutNode): Padding {
@@ -46,7 +58,9 @@ const clampH = (n: LayoutNode, v: number) =>
 function measure(n: LayoutNode): Size {
   const w = n.width ?? 'hug';
   const h = n.height ?? 'hug';
-  const content = w === 'hug' || h === 'hug' ? contentSize(n) : { width: 0, height: 0 };
+  let content = { width: 0, height: 0 };
+  if (n.type === 'text') content = measureText(n, typeof w === 'number' ? w : undefined);
+  else if (w === 'hug' || h === 'hug') content = contentSize(n);
   return {
     width: clampW(n, typeof w === 'number' ? w : w === 'hug' ? content.width : 0),
     height: clampH(n, typeof h === 'number' ? h : h === 'hug' ? content.height : 0),
@@ -107,6 +121,7 @@ function place(node: LayoutNode, x: number, y: number, size: Size): LayoutBox {
   return box;
 }
 
-export function layout(root: LayoutNode): LayoutBox {
+export function layout(root: LayoutNode, options: LayoutOptions = {}): LayoutBox {
+  opts = options;
   return place(root, 0, 0, measure(root));
 }
