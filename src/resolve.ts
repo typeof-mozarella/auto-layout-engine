@@ -1,11 +1,24 @@
-import type { Align, LayoutNode, LayoutOptions, MeasureFn, Padding, Sizing } from './types.js';
+import type {
+  Align,
+  LayoutNode,
+  LayoutOptions,
+  MeasureFn,
+  Padding,
+  PaddingInput,
+  Sizing,
+} from './types.js';
 
 export const ZERO_PADDING: Padding = { top: 0, right: 0, bottom: 0, left: 0 };
 
-export function normalizePadding(p: number | Padding | undefined): Padding {
+/** CSS order: [vertical, horizontal] or [top, right, bottom, left] */
+export function normalizePadding(p: PaddingInput | undefined): Padding {
   if (p === undefined) return ZERO_PADDING;
   if (typeof p === 'number') return { top: p, right: p, bottom: p, left: p };
-  return p;
+  if (Array.isArray(p)) {
+    if (p.length === 2) return { top: p[0], right: p[1], bottom: p[0], left: p[1] };
+    return { top: p[0], right: p[1], bottom: p[2], left: p[3] };
+  }
+  return { ...ZERO_PADDING, ...p };
 }
 
 /**

@@ -9,6 +9,12 @@ export interface Padding {
   left: number;
 }
 
+export type PaddingInput =
+  | number
+  | [vertical: number, horizontal: number]
+  | [top: number, right: number, bottom: number, left: number]
+  | Partial<Padding>;
+
 interface NodeBase {
   id?: string;
   width?: Sizing;
@@ -24,7 +30,7 @@ export interface FrameNode extends NodeBase {
   direction?: Direction;
   /** 'auto' spreads children out (space-between) */
   gap?: number | 'auto';
-  padding?: number | Padding;
+  padding?: PaddingInput;
   /** along the direction */
   align?: Align;
   /** across the direction */
