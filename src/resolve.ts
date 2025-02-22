@@ -8,7 +8,11 @@ export function normalizePadding(p: number | Padding | undefined): Padding {
   return p;
 }
 
-/** a node with every default filled in, so layout code doesn't have to care */
+/**
+ * A node with every default filled in, so layout code doesn't have to care.
+ * Sizing is the *effective* one: fill inside a parent that hugs along the same
+ * axis has nothing to fill, so it hugs (Figma does the same when you try it).
+ */
 export interface RNode {
   src: LayoutNode;
   kind: LayoutNode['type'];
@@ -28,7 +32,21 @@ export interface RNode {
   measure?: MeasureFn;
 }
 
-export function resolveTree(n: LayoutNode, opts: LayoutOptions = {}): RNode {
+export function resolveTree(root: LayoutNode, opts: LayoutOptions = {}): RNode {
+  const r = resolveNode(root, opts);
+  fixFill(r);
+  return r;
+}
+
+function fixFill(n: RNode) {
+  for (const c of n.children) {
+    if (n.row && n.w === 'hug' && c.w === 'fill') c.w = 'hug';
+    if (!n.row && n.h === 'hug' && c.h === 'fill') c.h = 'hug';
+    fixFill(c);
+  }
+}
+
+function resolveNode(n: LayoutNode, opts: LayoutOptions): RNode {
   const frame = n.type === 'frame' ? n : undefined;
   return {
     src: n,
@@ -45,7 +63,7 @@ export function resolveTree(n: LayoutNode, opts: LayoutOptions = {}): RNode {
     spaceBetween: frame?.gap === 'auto',
     align: frame?.align ?? 'start',
     crossAlign: frame?.crossAlign ?? 'start',
-    children: (frame?.children ?? []).map((c) => resolveTree(c, opts)),
+    children: (frame?.children ?? []).map((c) => resolveNode(c, opts)),
     measure: n.type === 'text' ? (n.measure ?? opts.measureText) : undefined,
   };
 }

@@ -96,3 +96,48 @@ describe('nested frames', () => {
     ]);
   });
 });
+
+describe('fill inside hug', () => {
+  it('hugs instead (row)', () => {
+    const b = layout(
+      {
+        type: 'frame',
+        gap: 10,
+        children: [
+          { type: 'text', text: 'abc', width: 'fill' },
+          { type: 'text', text: 'abcdef', width: 'fill' },
+        ],
+      },
+      { measureText },
+    );
+    expect(b.width).toBe(100);
+    expect(b.children.map((c) => c.width)).toEqual([30, 60]);
+  });
+
+  it('hugs instead (column)', () => {
+    const b = layout({
+      type: 'frame',
+      direction: 'column',
+      children: [
+        { type: 'frame', height: 'fill', padding: 5, children: [{ type: 'box', width: 10, height: 10 }] },
+        { type: 'box', width: 10, height: 10 },
+      ],
+    });
+    expect(b.height).toBe(30);
+    expect(b.children[0].height).toBe(20);
+  });
+
+  it('cascades: fill inside fill inside hug', () => {
+    const b = layout({
+      type: 'frame',
+      children: [
+        {
+          type: 'frame',
+          width: 'fill',
+          children: [{ type: 'box', width: 'fill', height: 10, minWidth: 40 }],
+        },
+      ],
+    });
+    expect(b.width).toBe(40);
+  });
+});
