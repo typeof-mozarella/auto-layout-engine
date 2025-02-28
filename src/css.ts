@@ -1,0 +1,72 @@
+import { resolveTree, type RNode } from './resolve.js';
+import type { Align, LayoutNode, LayoutOptions, TextNode } from './types.js';
+
+export type Style = Record<string, string>;
+
+export interface CssNode {
+  node: LayoutNode;
+  style: Style;
+  text?: string;
+  children: CssNode[];
+}
+
+const px = (v: number) => `${v}px`;
+const flexAlign = (a: Align) => (a === 'start' ? 'flex-start' : a === 'end' ? 'flex-end' : 'center');
+
+export const DEFAULT_FONT = { fontFamily: 'sans-serif', fontSize: 14, lineHeight: 20 };
+
+export function textStyle(n: TextNode): Style {
+  return {
+    'font-family': n.fontFamily ?? DEFAULT_FONT.fontFamily,
+    'font-size': px(n.fontSize ?? DEFAULT_FONT.fontSize),
+    'line-height': px(n.lineHeight ?? DEFAULT_FONT.lineHeight),
+  };
+}
+
+/** Same tree as plain flexbox. Rendering it should give the boxes layout() gives. */
+export function toCSS(root: LayoutNode, opts: LayoutOptions = {}): CssNode {
+  return convert(resolveTree(root, opts), undefined);
+}
+
+function convert(n: RNode, parent: RNode | undefined): CssNode {
+  const s: Style = { 'box-sizing': 'border-box' };
+  if (n.kind === 'frame') {
+    s.display = 'flex';
+    s['flex-direction'] = n.row ? 'row' : 'column';
+    const { top, right, bottom, left } = n.pad;
+    if (top || right || bottom || left) s.padding = [top, right, bottom, left].map(px).join(' ');
+    if (n.gap) s.gap = px(n.gap);
+    s['justify-content'] = n.spaceBetween ? 'space-between' : flexAlign(n.align);
+    s['align-items'] = flexAlign(n.crossAlign);
+  } else if (n.kind === 'text') {
+    Object.assign(s, textStyle(n.src as TextNode));
+  }
+
+  if (!parent) {
+    if (typeof n.w === 'number') s.width = px(n.w);
+    if (typeof n.h === 'number') s.height = px(n.h);
+  } else {
+    const [mainProp, crossProp] = parent.row ? ['width', 'height'] : ['height', 'width'];
+    const main = parent.row ? n.w : n.h;
+    const cross = parent.row ? n.h : n.w;
+    if (main === 'fill') {
+      s.flex = '1 1 0px';
+      // without this min-width: auto keeps fill items from shrinking below their content
+      s[`min-${mainProp}`] = '0px';
+    } else {
+      s.flex = '0 0 auto';
+      if (typeof main === 'number') s[mainProp] = px(main);
+    }
+    if (cross === 'fill') s['align-self'] = 'stretch';
+    else if (typeof cross === 'number') s[crossProp] = px(cross);
+  }
+
+  if (n.minW) s['min-width'] = px(n.minW);
+  if (n.maxW !== Infinity) s['max-width'] = px(n.maxW);
+  if (n.minH) s['min-height'] = px(n.minH);
+  if (n.maxH !== Infinity) s['max-height'] = px(n.maxH);
+
+  const out: CssNode = { node: n.src, style: s, children: n.children.map((c) => convert(c, n)) };
+  if (n.kind === 'text') out.text = (n.src as TextNode).text;
+  return out;
+}
