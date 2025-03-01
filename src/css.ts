@@ -70,3 +70,35 @@ function convert(n: RNode, parent: RNode | undefined): CssNode {
   if (n.kind === 'text') out.text = (n.src as TextNode).text;
   return out;
 }
+
+export function styleToString(s: Style) {
+  return Object.entries(s)
+    .map(([k, v]) => `${k}: ${v}`)
+    .join('; ');
+}
+
+const esc = (t: string) =>
+  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export interface HtmlOptions extends LayoutOptions {
+  indent?: string;
+}
+
+/** nested divs with inline styles, mostly for pasting somewhere and looking at it */
+export function toHTML(root: LayoutNode, opts: HtmlOptions = {}): string {
+  const lines: string[] = [];
+  const walk = (c: CssNode, depth: number) => {
+    const pad = (opts.indent ?? '  ').repeat(depth);
+    let attrs = ` style="${esc(styleToString(c.style))}"`;
+    if (c.node.id !== undefined) attrs = ` data-id="${esc(c.node.id)}"` + attrs;
+    if (c.text !== undefined) lines.push(`${pad}<div${attrs}>${esc(c.text)}</div>`);
+    else if (!c.children.length) lines.push(`${pad}<div${attrs}></div>`);
+    else {
+      lines.push(`${pad}<div${attrs}>`);
+      c.children.forEach((k) => walk(k, depth + 1));
+      lines.push(`${pad}</div>`);
+    }
+  };
+  walk(toCSS(root, opts), 0);
+  return lines.join('\n');
+}
