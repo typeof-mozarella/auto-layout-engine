@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { toCSS, toHTML } from '../src/index.js';
+
+describe('toCSS', () => {
+  it('frame -> flex container', () => {
+    const c = toCSS({
+      type: 'frame',
+      direction: 'column',
+      width: 200,
+      gap: 8,
+      padding: [4, 12],
+      align: 'center',
+      crossAlign: 'end',
+    });
+    expect(c.style).toMatchObject({
+      display: 'flex',
+      'flex-direction': 'column',
+      width: '200px',
+      gap: '8px',
+      padding: '4px 12px 4px 12px',
+      'justify-content': 'center',
+      'align-items': 'flex-end',
+    });
+  });
+
+  it('space-between', () => {
+    expect(toCSS({ type: 'frame', gap: 'auto' }).style['justify-content']).toBe('space-between');
+  });
+
+  it('children: fixed / fill / stretch', () => {
+    const c = toCSS({
+      type: 'frame',
+      width: 300,
+      height: 100,
+      children: [
+        { type: 'box', width: 40, height: 'fill' },
+        { type: 'box', width: 'fill', height: 20, maxWidth: 100 },
+      ],
+    });
+    expect(c.children[0].style).toMatchObject({
+      flex: '0 0 auto',
+      width: '40px',
+      'align-self': 'stretch',
+    });
+    expect(c.children[1].style).toMatchObject({
+      flex: '1 1 0px',
+      'min-width': '0px',
+      'max-width': '100px',
+      height: '20px',
+    });
+  });
+
+  it('column children use height as the main axis', () => {
+    const c = toCSS({
+      type: 'frame',
+      direction: 'column',
+      height: 300,
+      children: [{ type: 'box', width: 10, height: 'fill' }],
+    });
+    expect(c.children[0].style).toMatchObject({ flex: '1 1 0px', 'min-height': '0px', width: '10px' });
+  });
+
+  it('text keeps its font', () => {
+    const c = toCSS({ type: 'text', text: 'hi', fontSize: 12, lineHeight: 16 });
+    expect(c.text).toBe('hi');
+    expect(c.style).toMatchObject({ 'font-size': '12px', 'line-height': '16px' });
+  });
+});
+
+describe('toHTML', () => {
+  it('nests and escapes', () => {
+    const html = toHTML({
+      type: 'frame',
+      id: 'root',
+      width: 10,
+      height: 10,
+      children: [{ type: 'text', text: '<b>&' }],
+    });
+    expect(html).toContain('data-id="root"');
+    expect(html).toContain('&lt;b&gt;&amp;</div>');
+    expect(html.split('\n')).toHaveLength(3);
+  });
+});
