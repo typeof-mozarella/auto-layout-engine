@@ -8,8 +8,9 @@ import type { Align, LayoutBox, LayoutNode, LayoutOptions, TextNode } from './ty
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 const padX = (n: RNode) => n.pad.left + n.pad.right;
 const padY = (n: RNode) => n.pad.top + n.pad.bottom;
-const clampW = (n: RNode, v: number) => clamp(v, n.minW, n.maxW);
-const clampH = (n: RNode, v: number) => clamp(v, n.minH, n.maxH);
+// box-sizing: border-box, so padding is a hard floor whatever the size says
+const clampW = (n: RNode, v: number) => Math.max(padX(n), clamp(v, n.minW, n.maxW));
+const clampH = (n: RNode, v: number) => Math.max(padY(n), clamp(v, n.minH, n.maxH));
 
 const offset = (free: number, a: Align) => (a === 'start' ? 0 : a === 'center' ? free / 2 : free);
 
@@ -64,7 +65,7 @@ class Ctx {
   rowWidths(n: RNode, inner: number) {
     const items: FlexItem[] = n.children.map((c) => ({
       base: c.w === 'fill' ? 0 : this.intrinsicWidth(c),
-      min: c.minW,
+      min: Math.max(c.minW, padX(c)),
       max: c.maxW,
       grow: c.w === 'fill' ? 1 : 0,
     }));
@@ -74,7 +75,7 @@ class Ctx {
   columnHeights(n: RNode, inner: number, widths: number[]) {
     const items: FlexItem[] = n.children.map((c, i) => ({
       base: c.h === 'fill' ? 0 : this.hypHeight(c, widths[i], true),
-      min: c.minH,
+      min: Math.max(c.minH, padY(c)),
       max: c.maxH,
       grow: c.h === 'fill' ? 1 : 0,
     }));

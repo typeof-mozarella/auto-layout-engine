@@ -241,3 +241,23 @@ describe('fill across', () => {
     ]);
   });
 });
+
+describe('padding vs size', () => {
+  it('a frame is never smaller than its padding', () => {
+    const b = layout({ type: 'frame', width: 10, height: 0, padding: [5, 20] });
+    expect([b.width, b.height]).toEqual([40, 10]);
+  });
+
+  it('fill frames with no room still keep their padding', () => {
+    const b = layout({
+      type: 'frame',
+      width: 100,
+      height: 10,
+      children: [
+        { type: 'box', width: 100, height: 10 },
+        { type: 'frame', width: 'fill', padding: 6 },
+      ],
+    });
+    expect(b.children[1].width).toBe(12);
+  });
+});
