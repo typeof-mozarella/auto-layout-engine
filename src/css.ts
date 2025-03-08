@@ -33,6 +33,7 @@ function convert(n: RNode, parent: RNode | undefined): CssNode {
   if (n.kind === 'frame') {
     s.display = 'flex';
     s['flex-direction'] = n.row ? 'row' : 'column';
+    if (n.children.some((c) => c.absolute)) s.position = 'relative';
     const { top, right, bottom, left } = n.pad;
     if (top || right || bottom || left) s.padding = [top, right, bottom, left].map(px).join(' ');
     if (n.gap) s.gap = px(n.gap);
@@ -42,7 +43,12 @@ function convert(n: RNode, parent: RNode | undefined): CssNode {
     Object.assign(s, textStyle(n.src as TextNode));
   }
 
-  if (!parent) {
+  if (!parent || n.absolute) {
+    if (n.absolute) {
+      s.position = 'absolute';
+      s.left = px(n.src.left ?? 0);
+      s.top = px(n.src.top ?? 0);
+    }
     if (typeof n.w === 'number') s.width = px(n.w);
     if (typeof n.h === 'number') s.height = px(n.h);
   } else {

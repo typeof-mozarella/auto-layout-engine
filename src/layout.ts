@@ -25,10 +25,10 @@ class Ctx {
     if (n.kind === 'text') return this.measure(n, undefined).width;
     if (n.kind === 'box') return 0;
     if (n.row) {
-      const sum = n.children.reduce((s, c) => s + this.intrinsicWidth(c), 0);
-      return sum + n.gap * Math.max(0, n.children.length - 1);
+      const sum = n.flow.reduce((s, c) => s + this.intrinsicWidth(c), 0);
+      return sum + n.gap * Math.max(0, n.flow.length - 1);
     }
-    return n.children.reduce((m, c) => Math.max(m, this.intrinsicWidth(c)), 0);
+    return n.flow.reduce((m, c) => Math.max(m, this.intrinsicWidth(c)), 0);
   }
 
   /** how wide a node wants to be, border box */
@@ -43,10 +43,10 @@ class Ctx {
     const inner = width - padX(n);
     if (n.row) {
       const widths = this.rowWidths(n, inner);
-      return n.children.reduce((m, c, i) => Math.max(m, this.hypHeight(c, widths[i], false)), 0);
+      return n.flow.reduce((m, c, i) => Math.max(m, this.hypHeight(c, widths[i], false)), 0);
     }
-    const sum = n.children.reduce((s, c) => s + this.hypHeight(c, this.crossWidth(c, inner), true), 0);
-    return sum + n.gap * Math.max(0, n.children.length - 1);
+    const sum = n.flow.reduce((s, c) => s + this.hypHeight(c, this.crossWidth(c, inner), true), 0);
+    return sum + n.gap * Math.max(0, n.flow.length - 1);
   }
 
   /** height before flexing; `main` = the parent is a column */
@@ -63,7 +63,7 @@ class Ctx {
   }
 
   rowWidths(n: RNode, inner: number) {
-    const items: FlexItem[] = n.children.map((c) => ({
+    const items: FlexItem[] = n.flow.map((c) => ({
       base: c.w === 'fill' ? 0 : this.intrinsicWidth(c),
       min: Math.max(c.minW, padX(c)),
       max: c.maxW,
@@ -73,7 +73,7 @@ class Ctx {
   }
 
   columnHeights(n: RNode, inner: number, widths: number[]) {
-    const items: FlexItem[] = n.children.map((c, i) => ({
+    const items: FlexItem[] = n.flow.map((c, i) => ({
       base: c.h === 'fill' ? 0 : this.hypHeight(c, widths[i], true),
       min: Math.max(c.minH, padY(c)),
       max: c.maxH,
@@ -101,29 +101,44 @@ class Ctx {
     const box: LayoutBox = { node: n.src, x, y, width: w, height: h, children: [] };
     if (n.src.id !== undefined) box.id = n.src.id;
     if (!n.children.length) return box;
+    const flow = n.row ? this.layoutRow(n, w, h) : this.layoutColumn(n, w, h);
+    let i = 0;
+    for (const c of n.children) box.children.push(c.absolute ? this.placeAbsolute(c) : flow[i++]);
+    return box;
+  }
+
+  layoutRow(n: RNode, w: number, h: number): LayoutBox[] {
     const innerW = w - padX(n);
     const innerH = h - padY(n);
-    if (n.row) {
-      const widths = this.rowWidths(n, innerW);
-      const xs = this.positions(n, widths, innerW);
-      n.children.forEach((c, i) => {
-        let ch: number;
-        if (typeof c.h === 'number') ch = clampH(c, c.h);
-        else if (c.h === 'fill') ch = clampH(c, innerH);
-        else ch = clampH(c, this.contentHeight(c, widths[i]) + padY(c));
-        const cy = offset(innerH - ch, n.crossAlign);
-        box.children.push(this.place(c, n.pad.left + xs[i], n.pad.top + cy, widths[i], ch));
-      });
-    } else {
-      const widths = n.children.map((c) => this.crossWidth(c, innerW));
-      const heights = this.columnHeights(n, innerH, widths);
-      const ys = this.positions(n, heights, innerH);
-      n.children.forEach((c, i) => {
-        const cx = offset(innerW - widths[i], n.crossAlign);
-        box.children.push(this.place(c, n.pad.left + cx, n.pad.top + ys[i], widths[i], heights[i]));
-      });
-    }
-    return box;
+    const widths = this.rowWidths(n, innerW);
+    const xs = this.positions(n, widths, innerW);
+    return n.flow.map((c, i) => {
+      let ch: number;
+      if (typeof c.h === 'number') ch = clampH(c, c.h);
+      else if (c.h === 'fill') ch = clampH(c, innerH);
+      else ch = clampH(c, this.contentHeight(c, widths[i]) + padY(c));
+      const cy = offset(innerH - ch, n.crossAlign);
+      return this.place(c, n.pad.left + xs[i], n.pad.top + cy, widths[i], ch);
+    });
+  }
+
+  layoutColumn(n: RNode, w: number, h: number): LayoutBox[] {
+    const innerW = w - padX(n);
+    const innerH = h - padY(n);
+    const widths = n.flow.map((c) => this.crossWidth(c, innerW));
+    const heights = this.columnHeights(n, innerH, widths);
+    const ys = this.positions(n, heights, innerH);
+    return n.flow.map((c, i) => {
+      const cx = offset(innerW - widths[i], n.crossAlign);
+      return this.place(c, n.pad.left + cx, n.pad.top + ys[i], widths[i], heights[i]);
+    });
+  }
+
+  /** absolute children: own size, no fill yet */
+  placeAbsolute(c: RNode): LayoutBox {
+    const w = this.intrinsicWidth(c);
+    const h = typeof c.h === 'number' ? clampH(c, c.h) : clampH(c, this.contentHeight(c, w) + padY(c));
+    return this.place(c, c.src.left ?? 0, c.src.top ?? 0, w, h);
   }
 }
 

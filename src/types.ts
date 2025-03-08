@@ -23,6 +23,10 @@ interface NodeBase {
   maxWidth?: number;
   minHeight?: number;
   maxHeight?: number;
+  /** 'absolute' = ignored by auto layout, positioned from the parent's top left */
+  position?: 'auto' | 'absolute';
+  left?: number;
+  top?: number;
 }
 
 export interface FrameNode extends NodeBase {

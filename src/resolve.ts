@@ -41,7 +41,10 @@ export interface RNode {
   spaceBetween: boolean;
   align: Align;
   crossAlign: Align;
+  absolute: boolean;
   children: RNode[];
+  /** children that take part in auto layout */
+  flow: RNode[];
   measure?: MeasureFn;
 }
 
@@ -52,16 +55,16 @@ export function resolveTree(root: LayoutNode, opts: LayoutOptions = {}): RNode {
 }
 
 function fixFill(n: RNode) {
-  for (const c of n.children) {
+  for (const c of n.flow) {
     if (n.row && n.w === 'hug' && c.w === 'fill') c.w = 'hug';
     if (!n.row && n.h === 'hug' && c.h === 'fill') c.h = 'hug';
-    fixFill(c);
   }
+  n.children.forEach(fixFill);
 }
 
 function resolveNode(n: LayoutNode, opts: LayoutOptions): RNode {
   const frame = n.type === 'frame' ? n : undefined;
-  return {
+  const r: RNode = {
     src: n,
     kind: n.type,
     w: n.width ?? 'hug',
@@ -76,7 +79,12 @@ function resolveNode(n: LayoutNode, opts: LayoutOptions): RNode {
     spaceBetween: frame?.gap === 'auto',
     align: frame?.align ?? 'start',
     crossAlign: frame?.crossAlign ?? 'start',
-    children: (frame?.children ?? []).map((c) => resolveNode(c, opts)),
+    absolute: n.position === 'absolute',
+    children: [],
+    flow: [],
     measure: n.type === 'text' ? (n.measure ?? opts.measureText) : undefined,
   };
+  r.children = (frame?.children ?? []).map((c) => resolveNode(c, opts));
+  r.flow = r.children.filter((c) => !c.absolute);
+  return r;
 }
