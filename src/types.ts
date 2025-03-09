@@ -23,10 +23,15 @@ interface NodeBase {
   maxWidth?: number;
   minHeight?: number;
   maxHeight?: number;
-  /** 'absolute' = ignored by auto layout, positioned from the parent's top left */
+  /**
+   * 'absolute' = ignored by auto layout and placed by insets from the parent's
+   * edges. With both left and right (or top and bottom), 'fill' stretches between them.
+   */
   position?: 'auto' | 'absolute';
   left?: number;
+  right?: number;
   top?: number;
+  bottom?: number;
 }
 
 export interface FrameNode extends NodeBase {

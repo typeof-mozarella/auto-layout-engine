@@ -103,7 +103,7 @@ class Ctx {
     if (!n.children.length) return box;
     const flow = n.row ? this.layoutRow(n, w, h) : this.layoutColumn(n, w, h);
     let i = 0;
-    for (const c of n.children) box.children.push(c.absolute ? this.placeAbsolute(c) : flow[i++]);
+    for (const c of n.children) box.children.push(c.absolute ? this.placeAbsolute(c, w, h) : flow[i++]);
     return box;
   }
 
@@ -134,12 +134,27 @@ class Ctx {
     });
   }
 
-  /** absolute children: own size, no fill yet */
-  placeAbsolute(c: RNode): LayoutBox {
-    const w = this.intrinsicWidth(c);
-    const h = typeof c.h === 'number' ? clampH(c, c.h) : clampH(c, this.contentHeight(c, w) + padY(c));
-    return this.place(c, c.src.left ?? 0, c.src.top ?? 0, w, h);
+  placeAbsolute(c: RNode, pw: number, ph: number): LayoutBox {
+    const s = c.src;
+    let w: number;
+    if (typeof c.w === 'number') w = clampW(c, c.w);
+    else if (c.w === 'fill') w = clampW(c, pw - (s.left ?? 0) - (s.right ?? 0));
+    else w = this.intrinsicWidth(c);
+    let h: number;
+    if (typeof c.h === 'number') h = clampH(c, c.h);
+    else if (c.h === 'fill') h = clampH(c, ph - (s.top ?? 0) - (s.bottom ?? 0));
+    else h = clampH(c, this.contentHeight(c, w) + padY(c));
+    // a stretched box that hit its max is over-constrained, CSS keeps the start edge
+    const x = c.w === 'fill' ? (s.left ?? 0) : inset(pw, w, s.left, s.right);
+    const y = c.h === 'fill' ? (s.top ?? 0) : inset(ph, h, s.top, s.bottom);
+    return this.place(c, x, y, w, h);
   }
+}
+
+function inset(outer: number, size: number, start: number | undefined, end: number | undefined) {
+  if (start !== undefined) return start;
+  if (end !== undefined) return outer - end - size;
+  return 0;
 }
 
 export function layout(root: LayoutNode, opts: LayoutOptions = {}): LayoutBox {

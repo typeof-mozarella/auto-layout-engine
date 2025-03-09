@@ -43,12 +43,11 @@ function convert(n: RNode, parent: RNode | undefined): CssNode {
     Object.assign(s, textStyle(n.src as TextNode));
   }
 
-  if (!parent || n.absolute) {
-    if (n.absolute) {
-      s.position = 'absolute';
-      s.left = px(n.src.left ?? 0);
-      s.top = px(n.src.top ?? 0);
-    }
+  if (n.absolute) {
+    s.position = 'absolute';
+    insets(s, n.w, n.src.left, n.src.right, ['width', 'left', 'right']);
+    insets(s, n.h, n.src.top, n.src.bottom, ['height', 'top', 'bottom']);
+  } else if (!parent) {
     if (typeof n.w === 'number') s.width = px(n.w);
     if (typeof n.h === 'number') s.height = px(n.h);
   } else {
@@ -75,6 +74,23 @@ function convert(n: RNode, parent: RNode | undefined): CssNode {
   const out: CssNode = { node: n.src, style: s, children: n.children.map((c) => convert(c, n)) };
   if (n.kind === 'text') out.text = (n.src as TextNode).text;
   return out;
+}
+
+function insets(
+  s: Style,
+  size: RNode['w'],
+  start: number | undefined,
+  end: number | undefined,
+  [prop, startProp, endProp]: string[],
+) {
+  if (typeof size === 'number') s[prop] = px(size);
+  if (size === 'fill') {
+    s[startProp] = px(start ?? 0);
+    s[endProp] = px(end ?? 0);
+  } else if (start !== undefined) s[startProp] = px(start);
+  else if (end !== undefined) s[endProp] = px(end);
+  // never leave both unset, the static position of an abspos flex child depends on justify-content
+  else s[startProp] = '0px';
 }
 
 export function styleToString(s: Style) {
