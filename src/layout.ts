@@ -15,6 +15,10 @@ const clampH = (n: RNode, v: number) => Math.max(padY(n), clamp(v, n.minH, n.max
 const offset = (free: number, a: Align) => (a === 'start' ? 0 : a === 'center' ? free / 2 : free);
 
 class Ctx {
+  // the same (node, width) gets asked for its height a lot: once for the
+  // parent's hug size, again when placing, again in every ancestor's pass
+  private heights = new Map<RNode, Map<number, number>>();
+
   measure(n: RNode, maxWidth: number | undefined) {
     if (!n.measure) throw new Error('text node needs a measure function (LayoutOptions.measureText)');
     return n.measure(n.src as TextNode, maxWidth);
@@ -38,7 +42,22 @@ class Ctx {
 
   /** content box height at a given border box width */
   contentHeight(n: RNode, width: number): number {
-    if (n.kind === 'text') return this.measure(n, width).height;
+    let byWidth = this.heights.get(n);
+    if (!byWidth) this.heights.set(n, (byWidth = new Map()));
+    let h = byWidth.get(width);
+    if (h === undefined) {
+      h = this.computeHeight(n, width);
+      byWidth.set(width, h);
+    }
+    return h;
+  }
+
+  private computeHeight(n: RNode, width: number): number {
+    if (n.kind === 'text') {
+      // fits on one line: don't make the measurer wrap at exactly its own width
+      const oneLine = width >= this.contentWidth(n);
+      return this.measure(n, oneLine ? undefined : width).height;
+    }
     if (n.kind === 'box') return 0;
     const inner = width - padX(n);
     if (n.row) {

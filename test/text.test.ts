@@ -82,3 +82,30 @@ describe('text', () => {
     expect(() => layout({ type: 'text', text: 'x' })).toThrow(/measure/);
   });
 });
+
+describe('measure calls', () => {
+  it('asks once per (node, width)', () => {
+    const inner = monoMeasurer(10, 20);
+    let calls = 0;
+    const measureText: typeof inner = (n, w) => {
+      calls++;
+      return inner(n, w);
+    };
+    layout(
+      {
+        type: 'frame',
+        direction: 'column',
+        children: [
+          {
+            type: 'frame',
+            width: 100,
+            children: [{ type: 'text', text: 'quite a long sentence here', width: 'fill' }],
+          },
+        ],
+      },
+      { measureText },
+    );
+    // one unconstrained (max-content) + one at 100px per pass that needs it
+    expect(calls).toBeLessThanOrEqual(4);
+  });
+});
