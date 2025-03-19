@@ -50,6 +50,8 @@ export interface RNode {
 
 export function resolveTree(root: LayoutNode, opts: LayoutOptions = {}): RNode {
   const r = resolveNode(root, opts);
+  if (r.w === 'fill' && opts.width === undefined) r.w = 'hug';
+  if (r.h === 'fill' && opts.height === undefined) r.h = 'hug';
   fixFill(r);
   return r;
 }

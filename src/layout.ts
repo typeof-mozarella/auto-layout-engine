@@ -179,7 +179,10 @@ function inset(outer: number, size: number, start: number | undefined, end: numb
 export function layout(root: LayoutNode, opts: LayoutOptions = {}): LayoutBox {
   const r = resolveTree(root, opts);
   const ctx = new Ctx();
-  const w = ctx.intrinsicWidth(r);
-  const h = typeof r.h === 'number' ? clampH(r, r.h) : clampH(r, ctx.contentHeight(r, w) + padY(r));
+  const w = r.w === 'fill' ? clampW(r, opts.width!) : ctx.intrinsicWidth(r);
+  let h: number;
+  if (typeof r.h === 'number') h = clampH(r, r.h);
+  else if (r.h === 'fill') h = clampH(r, opts.height!);
+  else h = clampH(r, ctx.contentHeight(r, w) + padY(r));
   return ctx.place(r, 0, 0, w, h);
 }

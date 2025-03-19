@@ -76,6 +76,9 @@ export type MeasureFn = (node: TextNode, maxWidth: number | undefined) => Size;
 
 export interface LayoutOptions {
   measureText?: MeasureFn;
+  /** space available to a root set to 'fill' (a root with nothing to fill hugs) */
+  width?: number;
+  height?: number;
 }
 
 export interface LayoutBox {

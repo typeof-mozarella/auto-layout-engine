@@ -261,3 +261,22 @@ describe('padding vs size', () => {
     expect(b.children[1].width).toBe(12);
   });
 });
+
+describe('root', () => {
+  const root = {
+    type: 'frame' as const,
+    width: 'fill' as const,
+    height: 'fill' as const,
+    children: [{ type: 'box' as const, width: 'fill' as const, height: 10 }],
+  };
+
+  it('fill uses the available size', () => {
+    const b = layout(root, { width: 640, height: 480 });
+    expect([b.width, b.height, b.children[0].width]).toEqual([640, 480, 640]);
+  });
+
+  it('fill with nothing to fill hugs', () => {
+    const b = layout(root);
+    expect([b.width, b.height]).toEqual([0, 10]);
+  });
+});

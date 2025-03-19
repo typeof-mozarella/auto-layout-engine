@@ -49,7 +49,9 @@ function convert(n: RNode, parent: RNode | undefined): CssNode {
     insets(s, n.h, n.src.top, n.src.bottom, ['height', 'top', 'bottom']);
   } else if (!parent) {
     if (typeof n.w === 'number') s.width = px(n.w);
+    else if (n.w === 'fill') s.width = '100%';
     if (typeof n.h === 'number') s.height = px(n.h);
+    else if (n.h === 'fill') s.height = '100%';
   } else {
     const [mainProp, crossProp] = parent.row ? ['width', 'height'] : ['height', 'width'];
     const main = parent.row ? n.w : n.h;
