@@ -1,9 +1,14 @@
-/** One item on a line, sizes along the main axis. */
+/**
+ * One item on a line, sizes along the main axis. base/min/max are content box
+ * sizes, `pad` is the padding along the axis: flexbox grows content boxes, so a
+ * fill item with more padding ends up bigger (flex: 1 1 0 does exactly that).
+ */
 export interface FlexItem {
   base: number;
   min: number;
   max: number;
   grow: number;
+  pad: number;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
@@ -17,11 +22,12 @@ export function resolveFlexibleLengths(items: FlexItem[], inner: number, gap: nu
   const n = items.length;
   const gaps = gap * Math.max(0, n - 1);
   const hyp = items.map((it) => clamp(it.base, it.min, it.max));
-  const growing = hyp.reduce((s, h) => s + h, 0) + gaps < inner;
+  const growing = hyp.reduce((s, h, i) => s + h + items[i].pad, 0) + gaps < inner;
 
   const target = hyp.slice();
   const frozen = items.map((it, i) => !growing || it.grow === 0 || it.base > hyp[i]);
-  const used = () => items.reduce((s, it, i) => s + (frozen[i] ? target[i] : it.base), 0) + gaps;
+  const used = () =>
+    items.reduce((s, it, i) => s + it.pad + (frozen[i] ? target[i] : it.base), 0) + gaps;
   const initialFree = inner - used();
 
   // every round freezes at least one item, so n rounds is enough
@@ -47,5 +53,6 @@ export function resolveFlexibleLengths(items: FlexItem[], inner: number, gap: nu
       }
     });
   }
-  return target;
+  // back to border box
+  return target.map((t, i) => t + items[i].pad);
 }

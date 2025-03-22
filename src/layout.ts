@@ -81,23 +81,32 @@ class Ctx {
     return this.intrinsicWidth(c);
   }
 
+  // flex items work in content box sizes, see FlexItem
   rowWidths(n: RNode, inner: number) {
-    const items: FlexItem[] = n.flow.map((c) => ({
-      base: c.w === 'fill' ? 0 : this.intrinsicWidth(c),
-      min: Math.max(c.minW, padX(c)),
-      max: c.maxW,
-      grow: c.w === 'fill' ? 1 : 0,
-    }));
+    const items: FlexItem[] = n.flow.map((c) => {
+      const p = padX(c);
+      return {
+        base: c.w === 'fill' ? 0 : this.intrinsicWidth(c) - p,
+        min: Math.max(0, c.minW - p),
+        max: Math.max(0, c.maxW - p),
+        grow: c.w === 'fill' ? 1 : 0,
+        pad: p,
+      };
+    });
     return resolveFlexibleLengths(items, inner, n.gap);
   }
 
   columnHeights(n: RNode, inner: number, widths: number[]) {
-    const items: FlexItem[] = n.flow.map((c, i) => ({
-      base: c.h === 'fill' ? 0 : this.hypHeight(c, widths[i], true),
-      min: Math.max(c.minH, padY(c)),
-      max: c.maxH,
-      grow: c.h === 'fill' ? 1 : 0,
-    }));
+    const items: FlexItem[] = n.flow.map((c, i) => {
+      const p = padY(c);
+      return {
+        base: c.h === 'fill' ? 0 : this.hypHeight(c, widths[i], true) - p,
+        min: Math.max(0, c.minH - p),
+        max: Math.max(0, c.maxH - p),
+        grow: c.h === 'fill' ? 1 : 0,
+        pad: p,
+      };
+    });
     return resolveFlexibleLengths(items, inner, n.gap);
   }
 
