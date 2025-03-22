@@ -88,4 +88,98 @@ export const fixtures: Record<string, LayoutNode> = {
       box(50, 50),
     ],
   },
+
+  'fill frames with different padding': {
+    type: 'frame',
+    width: 300,
+    height: 60,
+    gap: 4,
+    children: [
+      { type: 'frame', width: 'fill', height: 'fill', padding: [0, 30] },
+      { type: 'frame', width: 'fill', height: 'fill' },
+      { type: 'frame', width: 'fill', height: 'fill', padding: 10, children: [box(20, 20)] },
+    ],
+  },
+
+  'stretch clamped by max-height': {
+    type: 'frame',
+    width: 200,
+    height: 100,
+    padding: 10,
+    gap: 10,
+    crossAlign: 'center',
+    children: [
+      { type: 'box', width: 40, height: 'fill', maxHeight: 50 },
+      box(40, 'fill'),
+      { type: 'box', width: 40, height: 'fill', minHeight: 120 },
+    ],
+  },
+
+  'hug child wider than its column parent': {
+    type: 'frame',
+    direction: 'column',
+    width: 120,
+    padding: 10,
+    gap: 10,
+    children: [
+      { type: 'frame', gap: 10, children: [box(80, 20), box(80, 20)] },
+      box('fill', 20),
+    ],
+  },
+
+  'card': {
+    type: 'frame',
+    direction: 'column',
+    width: 280,
+    padding: 16,
+    gap: 12,
+    children: [
+      {
+        type: 'frame',
+        width: 'fill',
+        gap: 8,
+        crossAlign: 'center',
+        children: [box(32, 32), { type: 'frame', direction: 'column', width: 'fill', gap: 4, children: [box('fill', 12), box(80, 10)] }, box(16, 16)],
+      },
+      box('fill', 120),
+      {
+        type: 'frame',
+        width: 'fill',
+        gap: 8,
+        align: 'end',
+        children: [box(64, 28), box(64, 28)],
+      },
+    ],
+  },
+
+  'absolute fill between insets': {
+    type: 'frame',
+    width: 200,
+    height: 120,
+    children: [
+      { type: 'box', position: 'absolute', width: 'fill', height: 'fill', left: 10, right: 30, top: 5, bottom: 5 },
+      { type: 'box', position: 'absolute', width: 'fill', height: 10, right: 20, bottom: 0, maxWidth: 100 },
+      {
+        type: 'frame',
+        position: 'absolute',
+        right: 8,
+        top: 8,
+        padding: 4,
+        gap: 2,
+        children: [box(10, 10), box(10, 14)],
+      },
+    ],
+  },
+
+  'smaller than its padding': {
+    type: 'frame',
+    direction: 'column',
+    width: 100,
+    height: 100,
+    children: [
+      { type: 'frame', width: 10, height: 4, padding: [6, 12] },
+      { type: 'frame', width: 'fill', height: 'fill', padding: 8, children: [box('fill', 'fill')] },
+      box(100, 120),
+    ],
+  },
 };
