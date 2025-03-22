@@ -5,6 +5,8 @@ export type Style = Record<string, string>;
 
 export interface CssNode {
   node: LayoutNode;
+  /** 'r', 'r.0', 'r.0.1'... same paths as flatten() */
+  path: string;
   style: Style;
   text?: string;
   children: CssNode[];
@@ -25,10 +27,10 @@ export function textStyle(n: TextNode): Style {
 
 /** Same tree as plain flexbox. Rendering it should give the boxes layout() gives. */
 export function toCSS(root: LayoutNode, opts: LayoutOptions = {}): CssNode {
-  return convert(resolveTree(root, opts), undefined);
+  return convert(resolveTree(root, opts), undefined, 'r');
 }
 
-function convert(n: RNode, parent: RNode | undefined): CssNode {
+function convert(n: RNode, parent: RNode | undefined, path: string): CssNode {
   const s: Style = { 'box-sizing': 'border-box' };
   if (n.kind === 'frame') {
     s.display = 'flex';
@@ -73,7 +75,12 @@ function convert(n: RNode, parent: RNode | undefined): CssNode {
   if (n.minH) s['min-height'] = px(n.minH);
   if (n.maxH !== Infinity) s['max-height'] = px(n.maxH);
 
-  const out: CssNode = { node: n.src, style: s, children: n.children.map((c) => convert(c, n)) };
+  const out: CssNode = {
+    node: n.src,
+    path,
+    style: s,
+    children: n.children.map((c, i) => convert(c, n, `${path}.${i}`)),
+  };
   if (n.kind === 'text') out.text = (n.src as TextNode).text;
   return out;
 }
@@ -106,6 +113,8 @@ const esc = (t: string) =>
 
 export interface HtmlOptions extends LayoutOptions {
   indent?: string;
+  /** adds data-path="r.0.1" to every element */
+  paths?: boolean;
 }
 
 /** nested divs with inline styles, mostly for pasting somewhere and looking at it */
@@ -115,6 +124,7 @@ export function toHTML(root: LayoutNode, opts: HtmlOptions = {}): string {
     const pad = (opts.indent ?? '  ').repeat(depth);
     let attrs = ` style="${esc(styleToString(c.style))}"`;
     if (c.node.id !== undefined) attrs = ` data-id="${esc(c.node.id)}"` + attrs;
+    if (opts.paths) attrs = ` data-path="${c.path}"` + attrs;
     if (c.text !== undefined) lines.push(`${pad}<div${attrs}>${esc(c.text)}</div>`);
     else if (!c.children.length) lines.push(`${pad}<div${attrs}></div>`);
     else {

@@ -1,0 +1,70 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import type { LayoutNode } from '../src/index.js';
+import { fixtures } from './fixtures.js';
+
+// Renders toHTML() output in Chromium and compares every element's box with
+// what layout() says. Text is measured by the DOM measurer in the same page.
+
+declare global {
+  interface Window {
+    engine: typeof import('../src/index.js');
+  }
+}
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const ORIGIN = 'http://parity.test';
+const TOLERANCE = 0.5;
+
+const PAGE = `<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { margin: 0; }
+  #stage { position: absolute; left: 0; top: 0; }
+</style></head>
+<body><div id="stage"></div>
+<script type="module">
+  import * as engine from '/dist/index.js';
+  window.engine = engine;
+</script></body></html>`;
+
+test.beforeEach(async ({ page }) => {
+  // serve the built library without a dev server
+  await page.route(`${ORIGIN}/**`, async (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: PAGE });
+    if (!pathname.startsWith('/dist/')) return route.fulfill({ status: 404 });
+    const body = await readFile(ROOT + pathname.slice(1));
+    return route.fulfill({ contentType: 'text/javascript', body });
+  });
+  await page.goto(`${ORIGIN}/`);
+  await page.waitForFunction(() => !!window.engine);
+});
+
+type Rect = [number, number, number, number];
+
+async function boxes(page: Page, tree: LayoutNode) {
+  return page.evaluate((tree) => {
+    const { layout, toHTML, flatten, createDomMeasurer } = window.engine;
+    const stage = document.getElementById('stage')!;
+    stage.innerHTML = toHTML(tree, { paths: true });
+    const o = stage.firstElementChild!.getBoundingClientRect();
+    const measured = flatten(layout(tree, { measureText: createDomMeasurer() }));
+    return measured.map((b) => {
+      const r = stage.querySelector(`[data-path="${b.path}"]`)!.getBoundingClientRect();
+      return {
+        path: b.path,
+        engine: [b.x, b.y, b.width, b.height] as Rect,
+        browser: [r.left - o.left, r.top - o.top, r.width, r.height] as Rect,
+      };
+    });
+  }, tree);
+}
+
+for (const [name, tree] of Object.entries(fixtures)) {
+  test(name, async ({ page }) => {
+    const result = await boxes(page, tree);
+    const off = result.filter((r) => r.engine.some((v, i) => Math.abs(v - r.browser[i]) > TOLERANCE));
+    expect(off).toEqual([]);
+  });
+}

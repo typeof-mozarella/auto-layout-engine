@@ -6,10 +6,14 @@
   "license": "MIT",
   "author": "typeof-mozarella",
   "scripts": {
-    "build": "tsc",
-    "test": "vitest run"
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:parity": "npm run build && playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.51.1",
+    "@types/node": "^22.13.11",
     "typescript": "^5.8.2",
     "vitest": "^3.0.5"
   }
