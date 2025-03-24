@@ -1,9 +1,17 @@
-import type { LayoutNode } from '../src/index.js';
+import type { LayoutNode, TextNode } from '../src/index.js';
 
 const box = (width: LayoutNode['width'], height: LayoutNode['height']): LayoutNode => ({
   type: 'box',
   width,
   height,
+});
+
+const FONT = 'Liberation Sans';
+const text = (t: string, extra: Partial<TextNode> = {}): TextNode => ({
+  type: 'text',
+  text: t,
+  fontFamily: FONT,
+  ...extra,
 });
 
 export const fixtures: Record<string, LayoutNode> = {
@@ -180,6 +188,59 @@ export const fixtures: Record<string, LayoutNode> = {
       { type: 'frame', width: 10, height: 4, padding: [6, 12] },
       { type: 'frame', width: 'fill', height: 'fill', padding: 8, children: [box('fill', 'fill')] },
       box(100, 120),
+    ],
+  },
+
+  'text: hug labels in a row': {
+    type: 'frame',
+    padding: [6, 10],
+    gap: 8,
+    crossAlign: 'center',
+    children: [box(16, 16), text('Settings'), text('Account and billing', { fontSize: 12 })],
+  },
+
+  'text: fill width wraps': {
+    type: 'frame',
+    width: 260,
+    padding: 12,
+    gap: 10,
+    children: [
+      box(40, 40),
+      text('Auto layout frames grow and shrink with their content, like flexbox does.', {
+        width: 'fill',
+      }),
+    ],
+  },
+
+  'text: hug text wider than its column': {
+    type: 'frame',
+    direction: 'column',
+    width: 100,
+    padding: 8,
+    gap: 4,
+    children: [text('A label that is longer than the frame'), text('short')],
+  },
+
+  'text: same words, two sizes': {
+    type: 'frame',
+    direction: 'column',
+    gap: 6,
+    children: [
+      text('Heading', { fontSize: 24, lineHeight: 30 }),
+      text('Heading', { fontSize: 12, lineHeight: 16 }),
+    ],
+  },
+
+  'text: paragraphs in a column': {
+    type: 'frame',
+    direction: 'column',
+    width: 220,
+    padding: 16,
+    gap: 12,
+    children: [
+      text('Release notes', { fontSize: 18, lineHeight: 24, width: 'fill' }),
+      text('Fill text wraps at whatever width the frame leaves for it.', { width: 'fill' }),
+      text('Fixed width text wraps at its own width.', { width: 120 }),
     ],
   },
 };
