@@ -60,6 +60,17 @@ describe('toCSS', () => {
     expect(c.children[0].style).toMatchObject({ flex: '1 1 0px', 'min-height': '0px', width: '10px' });
   });
 
+  it('hug width is max-content, not auto', () => {
+    const c = toCSS({
+      type: 'frame',
+      direction: 'column',
+      width: 100,
+      children: [{ type: 'text', text: 'a long label' }],
+    });
+    expect(c.children[0].style.width).toBe('max-content');
+    expect(toCSS({ type: 'frame' }).style.width).toBe('max-content');
+  });
+
   it('text keeps its font', () => {
     const c = toCSS({ type: 'text', text: 'hi', fontSize: 12, lineHeight: 16 });
     expect(c.text).toBe('hi');

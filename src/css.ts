@@ -52,6 +52,7 @@ function convert(n: RNode, parent: RNode | undefined, path: string): CssNode {
   } else if (!parent) {
     if (typeof n.w === 'number') s.width = px(n.w);
     else if (n.w === 'fill') s.width = '100%';
+    else s.width = 'max-content';
     if (typeof n.h === 'number') s.height = px(n.h);
     else if (n.h === 'fill') s.height = '100%';
   } else {
@@ -68,6 +69,9 @@ function convert(n: RNode, parent: RNode | undefined, path: string): CssNode {
     }
     if (cross === 'fill') s['align-self'] = 'stretch';
     else if (typeof cross === 'number') s[crossProp] = px(cross);
+    // hug means max-content. width: auto would be fit-content in a column
+    // (or for abspos) and wrap text as soon as the parent is narrower
+    if (n.w === 'hug') s.width = 'max-content';
   }
 
   if (n.minW) s['min-width'] = px(n.minW);
@@ -93,6 +97,7 @@ function insets(
   [prop, startProp, endProp]: string[],
 ) {
   if (typeof size === 'number') s[prop] = px(size);
+  else if (size === 'hug' && prop === 'width') s[prop] = 'max-content';
   if (size === 'fill') {
     s[startProp] = px(start ?? 0);
     s[endProp] = px(end ?? 0);
