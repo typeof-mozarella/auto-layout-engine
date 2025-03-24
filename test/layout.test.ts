@@ -235,9 +235,10 @@ describe('fill across', () => {
         { type: 'box', width: 20, height: 'fill', maxHeight: 30 },
       ],
     });
+    // clamped stretch items don't follow crossAlign, same as align-self: stretch
     expect(b.children.map(rect)).toEqual([
       [5, 5, 20, 50],
-      [25, 15, 20, 30],
+      [25, 5, 20, 30],
     ]);
   });
 });

@@ -145,7 +145,8 @@ class Ctx {
       if (typeof c.h === 'number') ch = clampH(c, c.h);
       else if (c.h === 'fill') ch = clampH(c, innerH);
       else ch = clampH(c, this.contentHeight(c, widths[i]) + padY(c));
-      const cy = offset(innerH - ch, n.crossAlign);
+      // stretched items sit at the start when min/max stops them from filling
+      const cy = c.h === 'fill' ? 0 : offset(innerH - ch, n.crossAlign);
       return this.place(c, n.pad.left + xs[i], n.pad.top + cy, widths[i], ch);
     });
   }
@@ -157,7 +158,7 @@ class Ctx {
     const heights = this.columnHeights(n, innerH, widths);
     const ys = this.positions(n, heights, innerH);
     return n.flow.map((c, i) => {
-      const cx = offset(innerW - widths[i], n.crossAlign);
+      const cx = c.w === 'fill' ? 0 : offset(innerW - widths[i], n.crossAlign);
       return this.place(c, n.pad.left + cx, n.pad.top + ys[i], widths[i], heights[i]);
     });
   }
