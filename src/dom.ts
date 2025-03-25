@@ -10,12 +10,13 @@ export function createDomMeasurer(doc: Document = document): MeasureFn {
   doc.body.appendChild(el);
   const cache = new Map<string, Size>();
   return (node, maxWidth) => {
-    const key = `${maxWidth ?? '-'}|${node.text}`;
+    const style = styleToString(textStyle(node));
+    const key = `${style}|${maxWidth ?? '-'}|${node.text}`;
     const hit = cache.get(key);
     if (hit) return hit;
     el.style.cssText =
       'position: absolute; left: -10000px; top: 0; visibility: hidden; box-sizing: border-box; ' +
-      styleToString(textStyle(node));
+      style;
     el.style.width = maxWidth === undefined ? 'max-content' : `${maxWidth}px`;
     el.textContent = node.text;
     const r = el.getBoundingClientRect();
