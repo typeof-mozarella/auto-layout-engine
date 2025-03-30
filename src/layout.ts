@@ -1,4 +1,4 @@
-import { resolveFlexibleLengths, type FlexItem } from './flex.js';
+import { breakLines, resolveFlexibleLengths, type FlexItem } from './flex.js';
 import { resolveTree, type RNode } from './resolve.js';
 import type { Align, LayoutBox, LayoutNode, LayoutOptions, TextNode } from './types.js';
 
@@ -61,8 +61,12 @@ class Ctx {
     if (n.kind === 'box') return 0;
     const inner = width - padX(n);
     if (n.row) {
-      const widths = this.rowWidths(n, inner);
-      return n.flow.reduce((m, c, i) => Math.max(m, this.hypHeight(c, widths[i], false)), 0);
+      const lines = this.rowLines(n, inner);
+      return lines.reduce((sum, line, li) => {
+        const widths = this.rowWidths(n, line, inner);
+        const size = line.reduce((m, c, i) => Math.max(m, this.hypHeight(c, widths[i], false)), 0);
+        return sum + size + (li ? n.crossGap : 0);
+      }, 0);
     }
     const sum = n.flow.reduce((s, c) => s + this.hypHeight(c, this.crossWidth(c, inner), true), 0);
     return sum + n.gap * Math.max(0, n.flow.length - 1);
@@ -82,8 +86,13 @@ class Ctx {
   }
 
   // flex items work in content box sizes, see FlexItem
-  rowWidths(n: RNode, inner: number) {
-    const items: FlexItem[] = n.flow.map((c) => {
+  rowLines(n: RNode, inner: number): RNode[][] {
+    if (!n.wrap) return [n.flow];
+    return breakLines(n.flow, (c) => this.intrinsicWidth(c), inner, n.gap);
+  }
+
+  rowWidths(n: RNode, line: RNode[], inner: number) {
+    const items: FlexItem[] = line.map((c) => {
       const p = padX(c);
       return {
         base: c.w === 'fill' ? 0 : this.intrinsicWidth(c) - p,
@@ -138,17 +147,32 @@ class Ctx {
   layoutRow(n: RNode, w: number, h: number): LayoutBox[] {
     const innerW = w - padX(n);
     const innerH = h - padY(n);
-    const widths = this.rowWidths(n, innerW);
-    const xs = this.positions(n, widths, innerW);
-    return n.flow.map((c, i) => {
-      let ch: number;
-      if (typeof c.h === 'number') ch = clampH(c, c.h);
-      else if (c.h === 'fill') ch = clampH(c, innerH);
-      else ch = clampH(c, this.contentHeight(c, widths[i]) + padY(c));
-      // stretched items sit at the start when min/max stops them from filling
-      const cy = c.h === 'fill' ? 0 : offset(innerH - ch, n.crossAlign);
-      return this.place(c, n.pad.left + xs[i], n.pad.top + cy, widths[i], ch);
+    const lines = this.rowLines(n, innerW);
+    const widths = lines.map((line) => this.rowWidths(n, line, innerW));
+    // one line fills the frame; wrapped lines are as tall as their tallest item
+    const lineSizes = n.wrap
+      ? lines.map((line, li) =>
+          line.reduce((m, c, i) => Math.max(m, this.hypHeight(c, widths[li][i], false)), 0),
+        )
+      : [innerH];
+    const out: LayoutBox[] = [];
+    let lineY = 0;
+    lines.forEach((line, li) => {
+      const xs = this.positions(n, widths[li], innerW);
+      const size = lineSizes[li];
+      line.forEach((c, i) => {
+        const cw = widths[li][i];
+        let ch: number;
+        if (typeof c.h === 'number') ch = clampH(c, c.h);
+        else if (c.h === 'fill') ch = clampH(c, size);
+        else ch = clampH(c, this.contentHeight(c, cw) + padY(c));
+        // stretched items sit at the start when min/max stops them from filling
+        const cy = lineY + (c.h === 'fill' ? 0 : offset(size - ch, n.crossAlign));
+        out.push(this.place(c, n.pad.left + xs[i], n.pad.top + cy, cw, ch));
+      });
+      lineY += size + n.crossGap;
     });
+    return out;
   }
 
   layoutColumn(n: RNode, w: number, h: number): LayoutBox[] {

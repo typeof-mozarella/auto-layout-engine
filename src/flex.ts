@@ -56,3 +56,23 @@ export function resolveFlexibleLengths(items: FlexItem[], inner: number, gap: nu
   // back to border box
   return target.map((t, i) => t + items[i].pad);
 }
+
+/** flex-wrap: start a new line when the next item doesn't fit */
+export function breakLines<T>(items: T[], size: (item: T) => number, inner: number, gap: number) {
+  const lines: T[][] = [];
+  let line: T[] = [];
+  let used = 0;
+  for (const it of items) {
+    const s = size(it);
+    if (line.length && used + gap + s >= inner) {
+      lines.push(line);
+      line = [it];
+      used = s;
+    } else {
+      used += (line.length ? gap : 0) + s;
+      line.push(it);
+    }
+  }
+  if (line.length) lines.push(line);
+  return lines;
+}
