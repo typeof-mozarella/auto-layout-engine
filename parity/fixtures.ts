@@ -243,4 +243,63 @@ export const fixtures: Record<string, LayoutNode> = {
       text('Fixed width text wraps at its own width.', { width: 120 }),
     ],
   },
+
+  'wrap: tags': {
+    type: 'frame',
+    width: 220,
+    padding: 8,
+    gap: 6,
+    wrap: true,
+    crossGap: 6,
+    children: ['design', 'tokens', 'auto layout', 'flexbox', 'parity', 'chromium', 'css'].map(
+      (t): LayoutNode => ({
+        type: 'frame',
+        padding: [2, 8],
+        children: [text(t, { fontSize: 12, lineHeight: 16 })],
+      }),
+    ),
+  },
+
+  'wrap: lines as tall as their tallest item': {
+    type: 'frame',
+    width: 150,
+    gap: 10,
+    crossGap: 4,
+    wrap: true,
+    crossAlign: 'center',
+    children: [box(60, 20), box(60, 40), box(40, 'fill'), box(70, 10), box(30, 'fill'), box(20, 30)],
+  },
+
+  'wrap: fill items break by min width': {
+    type: 'frame',
+    width: 320,
+    gap: 8,
+    crossGap: 8,
+    wrap: true,
+    children: [
+      ...['Overview', 'Documentation', 'Changelog'].map(
+        (t): LayoutNode => ({
+          type: 'frame',
+          width: 'fill',
+          minWidth: 100,
+          padding: 8,
+          children: [text(t)],
+        }),
+      ),
+      { type: 'box', width: 'fill', height: 24, minWidth: 150 },
+    ],
+  },
+
+  'wrap: align-content in a fixed height': {
+    type: 'frame',
+    width: 120,
+    height: 140,
+    padding: 10,
+    gap: 4,
+    crossGap: 6,
+    wrap: true,
+    crossAlign: 'start',
+    alignContent: 'end',
+    children: [box(40, 20), box(40, 20), box(40, 30), box(60, 10)],
+  },
 };
