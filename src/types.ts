@@ -48,6 +48,8 @@ export interface FrameNode extends NodeBase {
   wrap?: boolean;
   /** space between wrapped lines */
   crossGap?: number;
+  /** where the block of wrapped lines sits, defaults to crossAlign */
+  alignContent?: Align;
   children?: LayoutNode[];
 }
 

@@ -157,6 +157,10 @@ class Ctx {
       : [innerH];
     const out: LayoutBox[] = [];
     let lineY = 0;
+    if (n.wrap) {
+      const used = lineSizes.reduce((a, b) => a + b, 0) + n.crossGap * (lines.length - 1);
+      lineY = offset(innerH - used, n.alignContent);
+    }
     lines.forEach((line, li) => {
       const xs = this.positions(n, widths[li], innerW);
       const size = lineSizes[li];

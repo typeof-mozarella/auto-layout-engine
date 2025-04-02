@@ -38,9 +38,15 @@ function convert(n: RNode, parent: RNode | undefined, path: string): CssNode {
     if (n.children.some((c) => c.absolute)) s.position = 'relative';
     const { top, right, bottom, left } = n.pad;
     if (top || right || bottom || left) s.padding = [top, right, bottom, left].map(px).join(' ');
-    if (n.gap) s.gap = px(n.gap);
+    if (n.gap) s[n.row ? 'column-gap' : 'row-gap'] = px(n.gap);
     s['justify-content'] = n.spaceBetween ? 'space-between' : flexAlign(n.align);
     s['align-items'] = flexAlign(n.crossAlign);
+    if (n.wrap) {
+      s['flex-wrap'] = 'wrap';
+      if (n.crossGap) s['row-gap'] = px(n.crossGap);
+      // the default (normal) stretches lines, wrapped lines here hug their items
+      s['align-content'] = flexAlign(n.alignContent);
+    }
   } else if (n.kind === 'text') {
     Object.assign(s, textStyle(n.src as TextNode));
   }

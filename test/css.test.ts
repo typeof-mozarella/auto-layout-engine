@@ -16,10 +16,20 @@ describe('toCSS', () => {
       display: 'flex',
       'flex-direction': 'column',
       width: '200px',
-      gap: '8px',
+      'row-gap': '8px',
       padding: '4px 12px 4px 12px',
       'justify-content': 'center',
       'align-items': 'flex-end',
+    });
+  });
+
+  it('wrap', () => {
+    const c = toCSS({ type: 'frame', wrap: true, gap: 4, crossGap: 8, crossAlign: 'end' });
+    expect(c.style).toMatchObject({
+      'flex-wrap': 'wrap',
+      'column-gap': '4px',
+      'row-gap': '8px',
+      'align-content': 'flex-end',
     });
   });
 

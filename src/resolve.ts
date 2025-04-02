@@ -43,6 +43,7 @@ export interface RNode {
   crossAlign: Align;
   wrap: boolean;
   crossGap: number;
+  alignContent: Align;
   absolute: boolean;
   children: RNode[];
   /** children that take part in auto layout */
@@ -85,6 +86,7 @@ function resolveNode(n: LayoutNode, opts: LayoutOptions): RNode {
     crossAlign: frame?.crossAlign ?? 'start',
     wrap: (frame?.direction ?? 'row') === 'row' && !!frame?.wrap,
     crossGap: frame?.crossGap ?? 0,
+    alignContent: frame?.alignContent ?? frame?.crossAlign ?? 'start',
     absolute: n.position === 'absolute',
     children: [],
     flow: [],

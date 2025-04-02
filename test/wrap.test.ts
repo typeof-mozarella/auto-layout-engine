@@ -23,6 +23,20 @@ describe('wrap', () => {
     expect(b.height).toBe(35);
   });
 
+  it('align-content follows crossAlign unless set', () => {
+    const tree = (extra: object): LayoutNode => ({
+      type: 'frame',
+      width: 50,
+      height: 100,
+      wrap: true,
+      crossAlign: 'end',
+      children: [box(30, 10), box(30, 10)],
+      ...extra,
+    });
+    expect(layout(tree({})).children.map((c) => c.y)).toEqual([80, 90]);
+    expect(layout(tree({ alignContent: 'center' })).children.map((c) => c.y)).toEqual([40, 50]);
+  });
+
   it('is ignored for columns', () => {
     const b = layout({
       type: 'frame',
