@@ -37,6 +37,18 @@ describe('wrap', () => {
     expect(layout(tree({ alignContent: 'center' })).children.map((c) => c.y)).toEqual([40, 50]);
   });
 
+  it("crossGap: 'auto' spreads the lines", () => {
+    const b = layout({
+      type: 'frame',
+      width: 50,
+      height: 100,
+      wrap: true,
+      crossGap: 'auto',
+      children: [box(30, 10), box(30, 10), box(30, 20)],
+    });
+    expect(b.children.map((c) => c.y)).toEqual([0, 40, 80]);
+  });
+
   it('is ignored for columns', () => {
     const b = layout({
       type: 'frame',

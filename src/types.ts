@@ -46,8 +46,8 @@ export interface FrameNode extends NodeBase {
   crossAlign?: Align;
   /** wrap children onto more lines, row frames only (same as Figma) */
   wrap?: boolean;
-  /** space between wrapped lines */
-  crossGap?: number;
+  /** space between wrapped lines, 'auto' spreads them out */
+  crossGap?: number | 'auto';
   /** where the block of wrapped lines sits, defaults to crossAlign */
   alignContent?: Align;
   children?: LayoutNode[];

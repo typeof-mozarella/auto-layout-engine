@@ -1,4 +1,4 @@
-import { breakLines, resolveFlexibleLengths, type FlexItem } from './flex.js';
+import { breakLines, distribute, resolveFlexibleLengths, type FlexItem } from './flex.js';
 import { resolveTree, type RNode } from './resolve.js';
 import type { Align, LayoutBox, LayoutNode, LayoutOptions, TextNode } from './types.js';
 
@@ -119,21 +119,6 @@ class Ctx {
     return resolveFlexibleLengths(items, inner, n.gap);
   }
 
-  /** main axis offsets, space-between included */
-  positions(n: RNode, sizes: number[], inner: number) {
-    const free = inner - sizes.reduce((s, v) => s + v, 0) - n.gap * Math.max(0, sizes.length - 1);
-    let pos = 0;
-    let between = n.gap;
-    if (n.spaceBetween) {
-      if (free > 0 && sizes.length > 1) between = free / (sizes.length - 1);
-    } else pos = offset(free, n.align);
-    return sizes.map((s) => {
-      const at = pos;
-      pos += s + between;
-      return at;
-    });
-  }
-
   place(n: RNode, x: number, y: number, w: number, h: number): LayoutBox {
     const box: LayoutBox = { node: n.src, x, y, width: w, height: h, children: [] };
     if (n.src.id !== undefined) box.id = n.src.id;
@@ -155,15 +140,14 @@ class Ctx {
           line.reduce((m, c, i) => Math.max(m, this.hypHeight(c, widths[li][i], false)), 0),
         )
       : [innerH];
+    const lineStarts = n.wrap
+      ? distribute(lineSizes, innerH, n.crossGap, n.alignContent, n.crossSpaceBetween)
+      : [0];
     const out: LayoutBox[] = [];
-    let lineY = 0;
-    if (n.wrap) {
-      const used = lineSizes.reduce((a, b) => a + b, 0) + n.crossGap * (lines.length - 1);
-      lineY = offset(innerH - used, n.alignContent);
-    }
     lines.forEach((line, li) => {
-      const xs = this.positions(n, widths[li], innerW);
+      const xs = distribute(widths[li], innerW, n.gap, n.align, n.spaceBetween);
       const size = lineSizes[li];
+      const lineY = lineStarts[li];
       line.forEach((c, i) => {
         const cw = widths[li][i];
         let ch: number;
@@ -174,7 +158,6 @@ class Ctx {
         const cy = lineY + (c.h === 'fill' ? 0 : offset(size - ch, n.crossAlign));
         out.push(this.place(c, n.pad.left + xs[i], n.pad.top + cy, cw, ch));
       });
-      lineY += size + n.crossGap;
     });
     return out;
   }
@@ -184,7 +167,7 @@ class Ctx {
     const innerH = h - padY(n);
     const widths = n.flow.map((c) => this.crossWidth(c, innerW));
     const heights = this.columnHeights(n, innerH, widths);
-    const ys = this.positions(n, heights, innerH);
+    const ys = distribute(heights, innerH, n.gap, n.align, n.spaceBetween);
     return n.flow.map((c, i) => {
       const cx = c.w === 'fill' ? 0 : offset(innerW - widths[i], n.crossAlign);
       return this.place(c, n.pad.left + cx, n.pad.top + ys[i], widths[i], heights[i]);

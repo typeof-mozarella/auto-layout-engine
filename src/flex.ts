@@ -76,3 +76,29 @@ export function breakLines<T>(items: T[], size: (item: T) => number, inner: numb
   if (line.length) lines.push(line);
   return lines;
 }
+
+/**
+ * Offsets along an axis for justify-content / align-content. space-between
+ * falls back to the start for one item or when nothing is left, like CSS.
+ */
+export function distribute(
+  sizes: number[],
+  inner: number,
+  gap: number,
+  align: 'start' | 'center' | 'end',
+  spaceBetween: boolean,
+): number[] {
+  const used = sizes.reduce((s, v) => s + v, 0) + gap * Math.max(0, sizes.length - 1);
+  const free = inner - used;
+  let pos = 0;
+  let between = gap;
+  if (spaceBetween) {
+    if (free > 0 && sizes.length > 1) between = gap + free / (sizes.length - 1);
+  } else if (align === 'center') pos = free / 2;
+  else if (align === 'end') pos = free;
+  return sizes.map((s) => {
+    const at = pos;
+    pos += s + between;
+    return at;
+  });
+}

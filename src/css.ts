@@ -45,7 +45,7 @@ function convert(n: RNode, parent: RNode | undefined, path: string): CssNode {
       s['flex-wrap'] = 'wrap';
       if (n.crossGap) s['row-gap'] = px(n.crossGap);
       // the default (normal) stretches lines, wrapped lines here hug their items
-      s['align-content'] = flexAlign(n.alignContent);
+      s['align-content'] = n.crossSpaceBetween ? 'space-between' : flexAlign(n.alignContent);
     }
   } else if (n.kind === 'text') {
     Object.assign(s, textStyle(n.src as TextNode));
