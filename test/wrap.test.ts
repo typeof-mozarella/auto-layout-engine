@@ -49,6 +49,26 @@ describe('wrap', () => {
     expect(b.children.map((c) => c.y)).toEqual([0, 40, 80]);
   });
 
+  it('fill items break by their min width, then grow', () => {
+    const b = layout({
+      type: 'frame',
+      width: 300,
+      gap: 10,
+      wrap: true,
+      children: [
+        { type: 'frame', width: 'fill', minWidth: 100, children: [box(140, 10)] },
+        { type: 'box', width: 'fill', minWidth: 100, height: 10 },
+        { type: 'box', width: 'fill', minWidth: 100, height: 10 },
+      ],
+    });
+    // content (140) doesn't matter, 3 x 100 + gaps > 300 -> 2 + 1
+    expect(b.children.map((c) => [c.x, c.y, c.width])).toEqual([
+      [0, 0, 145],
+      [155, 0, 145],
+      [0, 10, 300],
+    ]);
+  });
+
   it('is ignored for columns', () => {
     const b = layout({
       type: 'frame',

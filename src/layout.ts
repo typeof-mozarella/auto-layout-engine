@@ -1,4 +1,10 @@
-import { breakLines, distribute, resolveFlexibleLengths, type FlexItem } from './flex.js';
+import {
+  breakLines,
+  distribute,
+  outerHypothetical,
+  resolveFlexibleLengths,
+  type FlexItem,
+} from './flex.js';
 import { resolveTree, type RNode } from './resolve.js';
 import type { Align, LayoutBox, LayoutNode, LayoutOptions, TextNode } from './types.js';
 
@@ -86,23 +92,29 @@ class Ctx {
   }
 
   // flex items work in content box sizes, see FlexItem
+  widthItem(c: RNode): FlexItem {
+    const p = padX(c);
+    return {
+      base: c.w === 'fill' ? 0 : this.intrinsicWidth(c) - p,
+      min: Math.max(0, c.minW - p),
+      max: Math.max(0, c.maxW - p),
+      grow: c.w === 'fill' ? 1 : 0,
+      pad: p,
+    };
+  }
+
   rowLines(n: RNode, inner: number): RNode[][] {
     if (!n.wrap) return [n.flow];
-    return breakLines(n.flow, (c) => this.intrinsicWidth(c), inner, n.gap);
+    // lines break on the size before growing: for fill items that's their min width
+    return breakLines(n.flow, (c) => outerHypothetical(this.widthItem(c)), inner, n.gap);
   }
 
   rowWidths(n: RNode, line: RNode[], inner: number) {
-    const items: FlexItem[] = line.map((c) => {
-      const p = padX(c);
-      return {
-        base: c.w === 'fill' ? 0 : this.intrinsicWidth(c) - p,
-        min: Math.max(0, c.minW - p),
-        max: Math.max(0, c.maxW - p),
-        grow: c.w === 'fill' ? 1 : 0,
-        pad: p,
-      };
-    });
-    return resolveFlexibleLengths(items, inner, n.gap);
+    return resolveFlexibleLengths(
+      line.map((c) => this.widthItem(c)),
+      inner,
+      n.gap,
+    );
   }
 
   columnHeights(n: RNode, inner: number, widths: number[]) {

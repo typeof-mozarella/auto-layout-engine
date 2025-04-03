@@ -13,6 +13,9 @@ export interface FlexItem {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
+/** border box size before any growing */
+export const outerHypothetical = (it: FlexItem) => clamp(it.base, it.min, it.max) + it.pad;
+
 /**
  * "Resolving Flexible Lengths" from css-flexbox §9.7, only the growing half:
  * fixed and hug children never flex, fill children start at 0 and grow,
