@@ -1,0 +1,50 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 13px/1.4 system-ui, sans-serif;
+  color: #1f2328;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.bar {
+  padding: 8px 12px;
+  border-bottom: 1px solid #ddd;
+  font-weight: 600;
+}
+
+.canvas {
+  flex: 1;
+  overflow: auto;
+  background: #f4f4f5;
+}
+
+.stage {
+  position: relative;
+  margin: 40px;
+}
+
+.node {
+  position: absolute;
+}
+
+.node-frame {
+  outline: 1px solid rgba(124, 58, 237, 0.5);
+  background: rgba(124, 58, 237, 0.04);
+}
+
+.node-box {
+  background: #c4b5fd;
+}
+
+.node-text .text {
+  display: block;
+  white-space: normal;
+}
