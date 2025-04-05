@@ -15,9 +15,11 @@ body {
 }
 
 .bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
   padding: 8px 12px;
   border-bottom: 1px solid #ddd;
-  font-weight: 600;
 }
 
 .canvas {

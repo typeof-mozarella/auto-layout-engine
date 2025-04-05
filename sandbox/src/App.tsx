@@ -1,40 +1,24 @@
-import { useMemo } from 'react';
-import { createDomMeasurer, layout, type LayoutNode } from '../../src/index.js';
+import { useMemo, useState } from 'react';
+import { createDomMeasurer, layout } from '../../src/index.js';
 import { Canvas } from './Canvas';
+import { presets } from './presets';
 import './styles.css';
 
-const tree: LayoutNode = {
-  type: 'frame',
-  direction: 'column',
-  width: 320,
-  padding: 16,
-  gap: 12,
-  children: [
-    {
-      type: 'frame',
-      width: 'fill',
-      gap: 8,
-      crossAlign: 'center',
-      children: [
-        { type: 'box', width: 32, height: 32 },
-        { type: 'text', text: 'Auto layout sandbox', width: 'fill' },
-      ],
-    },
-    { type: 'box', width: 'fill', height: 120 },
-    {
-      type: 'text',
-      text: 'Boxes on the canvas come from layout(), not from the browser.',
-      width: 'fill',
-    },
-  ],
-};
-
 export function App() {
+  const [preset, setPreset] = useState('card');
+  const tree = presets[preset];
   const measureText = useMemo(() => createDomMeasurer(), []);
-  const result = useMemo(() => layout(tree, { measureText }), [measureText]);
+  const result = useMemo(() => layout(tree, { measureText }), [tree, measureText]);
   return (
     <div className="app">
-      <header className="bar">auto-layout sandbox</header>
+      <header className="bar">
+        <strong>auto-layout sandbox</strong>
+        <select value={preset} onChange={(e) => setPreset(e.target.value)}>
+          {Object.keys(presets).map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+      </header>
       <Canvas root={result} />
     </div>
   );
