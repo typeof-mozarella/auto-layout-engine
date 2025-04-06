@@ -63,6 +63,7 @@ export interface TextNode extends NodeBase {
   fontFamily?: string;
   fontSize?: number;
   lineHeight?: number;
+  fontWeight?: number;
   /** overrides LayoutOptions.measureText for this node */
   measure?: MeasureFn;
 }

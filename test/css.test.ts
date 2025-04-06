@@ -82,9 +82,13 @@ describe('toCSS', () => {
   });
 
   it('text keeps its font', () => {
-    const c = toCSS({ type: 'text', text: 'hi', fontSize: 12, lineHeight: 16 });
+    const c = toCSS({ type: 'text', text: 'hi', fontSize: 12, lineHeight: 16, fontWeight: 600 });
     expect(c.text).toBe('hi');
-    expect(c.style).toMatchObject({ 'font-size': '12px', 'line-height': '16px' });
+    expect(c.style).toMatchObject({
+      'font-size': '12px',
+      'line-height': '16px',
+      'font-weight': '600',
+    });
   });
 });
 

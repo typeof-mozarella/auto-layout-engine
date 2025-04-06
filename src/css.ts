@@ -18,11 +18,13 @@ const flexAlign = (a: Align) => (a === 'start' ? 'flex-start' : a === 'end' ? 'f
 export const DEFAULT_FONT = { fontFamily: 'sans-serif', fontSize: 14, lineHeight: 20 };
 
 export function textStyle(n: TextNode): Style {
-  return {
+  const s: Style = {
     'font-family': n.fontFamily ?? DEFAULT_FONT.fontFamily,
     'font-size': px(n.fontSize ?? DEFAULT_FONT.fontSize),
     'line-height': px(n.lineHeight ?? DEFAULT_FONT.lineHeight),
   };
+  if (n.fontWeight !== undefined) s['font-weight'] = String(n.fontWeight);
+  return s;
 }
 
 /** Same tree as plain flexbox. Rendering it should give the boxes layout() gives. */

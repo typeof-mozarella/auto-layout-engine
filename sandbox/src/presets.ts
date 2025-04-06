@@ -1,8 +1,8 @@
-import type { LayoutNode } from '../../src/index.js';
+import type { LayoutNode, TextNode } from '../../src/index.js';
 
 const FONT = 'Liberation Sans, Arial, sans-serif';
 
-const text = (t: string, extra: Partial<LayoutNode> = {}): LayoutNode => ({
+const text = (t: string, extra: Partial<TextNode> = {}): TextNode => ({
   type: 'text',
   text: t,
   fontFamily: FONT,
