@@ -50,3 +50,46 @@ body {
   display: block;
   white-space: normal;
 }
+
+.muted {
+  color: #6b7280;
+  font-variant-numeric: tabular-nums;
+}
+
+.handles {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.handle {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.handle-right {
+  top: 0;
+  right: -4px;
+  width: 8px;
+  height: 100%;
+  cursor: ew-resize;
+}
+
+.handle-bottom {
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.handle-corner {
+  right: -5px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: 1px solid #7c3aed;
+  cursor: nwse-resize;
+}

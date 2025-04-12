@@ -1,25 +1,37 @@
 import { useMemo, useState } from 'react';
-import { createDomMeasurer, layout } from '../../src/index.js';
+import { createDomMeasurer, layout, type LayoutNode } from '../../src/index.js';
 import { Canvas } from './Canvas';
 import { presets } from './presets';
 import './styles.css';
 
 export function App() {
   const [preset, setPreset] = useState('card');
-  const tree = presets[preset];
+  const [tree, setTree] = useState<LayoutNode>(presets.card);
   const measureText = useMemo(() => createDomMeasurer(), []);
   const result = useMemo(() => layout(tree, { measureText }), [tree, measureText]);
+
+  const choose = (name: string) => {
+    setPreset(name);
+    setTree(presets[name]);
+  };
+
   return (
     <div className="app">
       <header className="bar">
         <strong>auto-layout sandbox</strong>
-        <select value={preset} onChange={(e) => setPreset(e.target.value)}>
+        <select value={preset} onChange={(e) => choose(e.target.value)}>
           {Object.keys(presets).map((k) => (
             <option key={k}>{k}</option>
           ))}
         </select>
+        <span className="muted">
+          {Math.round(result.width)} × {Math.round(result.height)}
+        </span>
       </header>
-      <Canvas root={result} />
+      <Canvas
+        root={result}
+        onResize={(width, height) => setTree((t) => ({ ...t, width, height }))}
+      />
     </div>
   );
 }
