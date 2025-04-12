@@ -17,17 +17,24 @@
     "test:parity": "npm run build && playwright test",
     "dev": "vite",
     "build:sandbox": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint src test parity sandbox *.config.ts",
+    "format": "prettier --write src test parity sandbox",
+    "format:check": "prettier --check src test parity sandbox"
   },
   "devDependencies": {
+    "@eslint/js": "^9.24.0",
     "@playwright/test": "1.51.1",
     "@types/node": "^22.13.11",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.24.0",
+    "prettier": "^3.5.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "typescript": "^5.8.2",
+    "typescript-eslint": "^8.29.1",
     "vite": "^6.2.5",
     "vitest": "^3.0.5"
   }
