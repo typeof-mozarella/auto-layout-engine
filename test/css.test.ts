@@ -67,7 +67,11 @@ describe('toCSS', () => {
       height: 300,
       children: [{ type: 'box', width: 10, height: 'fill' }],
     });
-    expect(c.children[0].style).toMatchObject({ flex: '1 1 0px', 'min-height': '0px', width: '10px' });
+    expect(c.children[0].style).toMatchObject({
+      flex: '1 1 0px',
+      'min-height': '0px',
+      width: '10px',
+    });
   });
 
   it('hug width is max-content, not auto', () => {

@@ -38,7 +38,8 @@ export function resolveFlexibleLengths(items: FlexItem[], inner: number, gap: nu
     if (frozen.every(Boolean)) break;
     let free = inner - used();
     const sumGrow = items.reduce((s, it, i) => s + (frozen[i] ? 0 : it.grow), 0);
-    if (sumGrow < 1 && Math.abs(initialFree * sumGrow) < Math.abs(free)) free = initialFree * sumGrow;
+    if (sumGrow < 1 && Math.abs(initialFree * sumGrow) < Math.abs(free))
+      free = initialFree * sumGrow;
 
     let violation = 0;
     const diff = items.map(() => 0);

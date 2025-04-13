@@ -13,7 +13,8 @@ export interface CssNode {
 }
 
 const px = (v: number) => `${v}px`;
-const flexAlign = (a: Align) => (a === 'start' ? 'flex-start' : a === 'end' ? 'flex-end' : 'center');
+const flexAlign = (a: Align) =>
+  a === 'start' ? 'flex-start' : a === 'end' ? 'flex-end' : 'center';
 
 export const DEFAULT_FONT = { fontFamily: 'sans-serif', fontSize: 14, lineHeight: 20 };
 

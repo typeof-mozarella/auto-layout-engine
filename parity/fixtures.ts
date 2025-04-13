@@ -129,13 +129,10 @@ export const fixtures: Record<string, LayoutNode> = {
     width: 120,
     padding: 10,
     gap: 10,
-    children: [
-      { type: 'frame', gap: 10, children: [box(80, 20), box(80, 20)] },
-      box('fill', 20),
-    ],
+    children: [{ type: 'frame', gap: 10, children: [box(80, 20), box(80, 20)] }, box('fill', 20)],
   },
 
-  'card': {
+  card: {
     type: 'frame',
     direction: 'column',
     width: 280,
@@ -147,7 +144,17 @@ export const fixtures: Record<string, LayoutNode> = {
         width: 'fill',
         gap: 8,
         crossAlign: 'center',
-        children: [box(32, 32), { type: 'frame', direction: 'column', width: 'fill', gap: 4, children: [box('fill', 12), box(80, 10)] }, box(16, 16)],
+        children: [
+          box(32, 32),
+          {
+            type: 'frame',
+            direction: 'column',
+            width: 'fill',
+            gap: 4,
+            children: [box('fill', 12), box(80, 10)],
+          },
+          box(16, 16),
+        ],
       },
       box('fill', 120),
       {
@@ -165,8 +172,25 @@ export const fixtures: Record<string, LayoutNode> = {
     width: 200,
     height: 120,
     children: [
-      { type: 'box', position: 'absolute', width: 'fill', height: 'fill', left: 10, right: 30, top: 5, bottom: 5 },
-      { type: 'box', position: 'absolute', width: 'fill', height: 10, right: 20, bottom: 0, maxWidth: 100 },
+      {
+        type: 'box',
+        position: 'absolute',
+        width: 'fill',
+        height: 'fill',
+        left: 10,
+        right: 30,
+        top: 5,
+        bottom: 5,
+      },
+      {
+        type: 'box',
+        position: 'absolute',
+        width: 'fill',
+        height: 10,
+        right: 20,
+        bottom: 0,
+        maxWidth: 100,
+      },
       {
         type: 'frame',
         position: 'absolute',
@@ -267,7 +291,14 @@ export const fixtures: Record<string, LayoutNode> = {
     crossGap: 4,
     wrap: true,
     crossAlign: 'center',
-    children: [box(60, 20), box(60, 40), box(40, 'fill'), box(70, 10), box(30, 'fill'), box(20, 30)],
+    children: [
+      box(60, 20),
+      box(60, 40),
+      box(40, 'fill'),
+      box(70, 10),
+      box(30, 'fill'),
+      box(20, 30),
+    ],
   },
 
   'wrap: fill items break by min width': {

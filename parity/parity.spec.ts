@@ -64,7 +64,9 @@ async function boxes(page: Page, tree: LayoutNode) {
 for (const [name, tree] of Object.entries(fixtures)) {
   test(name, async ({ page }) => {
     const result = await boxes(page, tree);
-    const off = result.filter((r) => r.engine.some((v, i) => Math.abs(v - r.browser[i]) > TOLERANCE));
+    const off = result.filter((r) =>
+      r.engine.some((v, i) => Math.abs(v - r.browser[i]) > TOLERANCE),
+    );
     expect(off).toEqual([]);
   });
 }

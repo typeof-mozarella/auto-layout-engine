@@ -119,7 +119,12 @@ describe('fill inside hug', () => {
       type: 'frame',
       direction: 'column',
       children: [
-        { type: 'frame', height: 'fill', padding: 5, children: [{ type: 'box', width: 10, height: 10 }] },
+        {
+          type: 'frame',
+          height: 'fill',
+          padding: 5,
+          children: [{ type: 'box', width: 10, height: 10 }],
+        },
         { type: 'box', width: 10, height: 10 },
       ],
     });

@@ -26,7 +26,8 @@ class Ctx {
   private heights = new Map<RNode, Map<number, number>>();
 
   measure(n: RNode, maxWidth: number | undefined) {
-    if (!n.measure) throw new Error('text node needs a measure function (LayoutOptions.measureText)');
+    if (!n.measure)
+      throw new Error('text node needs a measure function (LayoutOptions.measureText)');
     return n.measure(n.src as TextNode, maxWidth);
   }
 
@@ -137,7 +138,8 @@ class Ctx {
     if (!n.children.length) return box;
     const flow = n.row ? this.layoutRow(n, w, h) : this.layoutColumn(n, w, h);
     let i = 0;
-    for (const c of n.children) box.children.push(c.absolute ? this.placeAbsolute(c, w, h) : flow[i++]);
+    for (const c of n.children)
+      box.children.push(c.absolute ? this.placeAbsolute(c, w, h) : flow[i++]);
     return box;
   }
 

@@ -5,7 +5,10 @@ import { textStyle } from '../../src/index.js';
 function cssProps(style: Record<string, string>) {
   // 'font-size' -> fontSize for React
   return Object.fromEntries(
-    Object.entries(style).map(([k, v]) => [k.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()), v]),
+    Object.entries(style).map(([k, v]) => [
+      k.replace(/-(\w)/g, (_, c: string) => c.toUpperCase()),
+      v,
+    ]),
   );
 }
 
