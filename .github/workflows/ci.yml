@@ -21,3 +21,13 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build:sandbox
+
+  parity:
+    runs-on: ubuntu-latest
+    # browsers + fonts come from the image, keep the tag in sync with @playwright/test
+    container:
+      image: mcr.microsoft.com/playwright:v1.51.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci --ignore-scripts
+      - run: npm run test:parity
