@@ -95,3 +95,27 @@ body {
   border: 1px solid #7c3aed;
   cursor: nwse-resize;
 }
+
+.export {
+  height: 220px;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #ddd;
+}
+
+.export-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 12px;
+  color: #6b7280;
+}
+
+.export pre {
+  flex: 1;
+  margin: 0;
+  padding: 8px 12px;
+  overflow: auto;
+  font: 12px/1.5 ui-monospace, monospace;
+  background: #fafafa;
+}

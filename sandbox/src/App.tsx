@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { createDomMeasurer, layout, type LayoutNode } from '../../src/index.js';
 import { Canvas } from './Canvas';
+import { ExportPanel } from './ExportPanel';
 import { presets } from './presets';
 import './styles.css';
 
@@ -32,6 +33,7 @@ export function App() {
         root={result}
         onResize={(width, height) => setTree((t) => ({ ...t, width, height }))}
       />
+      <ExportPanel tree={tree} />
     </div>
   );
 }
