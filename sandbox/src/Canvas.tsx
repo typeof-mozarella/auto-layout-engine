@@ -12,12 +12,24 @@ function cssProps(style: Record<string, string>) {
   );
 }
 
-function Node({ box }: { box: LayoutBox }) {
+interface NodeProps {
+  box: LayoutBox;
+  path: string;
+  selected: string;
+  onSelect: (path: string) => void;
+}
+
+function Node({ box, path, selected, onSelect }: NodeProps) {
   const n = box.node;
+  const isSelected = path === selected;
   return (
     <div
-      className={`node node-${n.type}`}
+      className={`node node-${n.type}${isSelected ? ' selected' : ''}`}
       style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        onSelect(path);
+      }}
     >
       {n.type === 'text' && (
         <span className="text" style={cssProps(textStyle(n as TextNode))}>
@@ -25,11 +37,18 @@ function Node({ box }: { box: LayoutBox }) {
         </span>
       )}
       {box.children.map((c, i) => (
-        <Node key={i} box={c} />
+        <Node key={i} box={c} path={`${path}.${i}`} selected={selected} onSelect={onSelect} />
       ))}
+      {isSelected && (
+        <span className="size-label">
+          {round(box.width)} × {round(box.height)}
+        </span>
+      )}
     </div>
   );
 }
+
+const round = (v: number) => Math.round(v * 10) / 10;
 
 type Edge = 'right' | 'bottom' | 'corner';
 
@@ -79,15 +98,19 @@ function Handles({
 
 export function Canvas({
   root,
+  selected,
+  onSelect,
   onResize,
 }: {
   root: LayoutBox;
+  selected: string;
+  onSelect: (path: string) => void;
   onResize: (width: number, height: number) => void;
 }) {
   return (
-    <div className="canvas">
+    <div className="canvas" onPointerDown={() => onSelect('r')}>
       <div className="stage">
-        <Node box={root} />
+        <Node box={root} path="r" selected={selected} onSelect={onSelect} />
         <Handles box={root} onResize={onResize} />
       </div>
     </div>

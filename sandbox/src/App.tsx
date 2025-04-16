@@ -8,12 +8,14 @@ import './styles.css';
 export function App() {
   const [preset, setPreset] = useState('card');
   const [tree, setTree] = useState<LayoutNode>(presets.card);
+  const [selected, setSelected] = useState('r');
   const measureText = useMemo(() => createDomMeasurer(), []);
   const result = useMemo(() => layout(tree, { measureText }), [tree, measureText]);
 
   const choose = (name: string) => {
     setPreset(name);
     setTree(presets[name]);
+    setSelected('r');
   };
 
   return (
@@ -31,6 +33,8 @@ export function App() {
       </header>
       <Canvas
         root={result}
+        selected={selected}
+        onSelect={setSelected}
         onResize={(width, height) => setTree((t) => ({ ...t, width, height }))}
       />
       <ExportPanel tree={tree} />
