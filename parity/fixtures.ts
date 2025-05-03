@@ -333,4 +333,32 @@ export const fixtures: Record<string, LayoutNode> = {
     alignContent: 'end',
     children: [box(40, 20), box(40, 20), box(40, 30), box(60, 10)],
   },
+
+  'absolute: centered': {
+    type: 'frame',
+    width: 260,
+    height: 180,
+    padding: 20,
+    children: [
+      box('fill', 'fill'),
+      { type: 'box', position: 'absolute', center: 'both', width: 60, height: 40 },
+      {
+        type: 'frame',
+        position: 'absolute',
+        center: 'x',
+        bottom: 8,
+        padding: [4, 10],
+        children: [text('centered badge', { fontSize: 12, lineHeight: 16 })],
+      },
+      {
+        type: 'frame',
+        position: 'absolute',
+        center: 'y',
+        right: 6,
+        direction: 'column',
+        gap: 4,
+        children: [box(8, 8), box(8, 8), box(8, 8)],
+      },
+    ],
+  },
 };
