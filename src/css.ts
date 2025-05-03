@@ -56,8 +56,23 @@ function convert(n: RNode, parent: RNode | undefined, path: string): CssNode {
 
   if (n.absolute) {
     s.position = 'absolute';
-    insets(s, n.w, n.src.left, n.src.right, ['width', 'left', 'right']);
-    insets(s, n.h, n.src.top, n.src.bottom, ['height', 'top', 'bottom']);
+    const c = n.src.center;
+    const cx = c === 'x' || c === 'both';
+    const cy = c === 'y' || c === 'both';
+    insets(s, n.w, n.src.left, n.src.right, cx, [
+      'width',
+      'left',
+      'right',
+      'margin-left',
+      'margin-right',
+    ]);
+    insets(s, n.h, n.src.top, n.src.bottom, cy, [
+      'height',
+      'top',
+      'bottom',
+      'margin-top',
+      'margin-bottom',
+    ]);
   } else if (!parent) {
     if (typeof n.w === 'number') s.width = px(n.w);
     else if (n.w === 'fill') s.width = '100%';
@@ -103,13 +118,20 @@ function insets(
   size: RNode['w'],
   start: number | undefined,
   end: number | undefined,
-  [prop, startProp, endProp]: string[],
+  center: boolean,
+  [prop, startProp, endProp, marginStart, marginEnd]: string[],
 ) {
   if (typeof size === 'number') s[prop] = px(size);
-  else if (size === 'hug' && prop === 'width') s[prop] = 'max-content';
+  // auto would stretch between the insets when centering
+  else if (size === 'hug' && (prop === 'width' || center)) s[prop] = 'max-content';
   if (size === 'fill') {
     s[startProp] = px(start ?? 0);
     s[endProp] = px(end ?? 0);
+  } else if (center) {
+    s[startProp] = '0px';
+    s[endProp] = '0px';
+    s[marginStart] = 'auto';
+    s[marginEnd] = 'auto';
   } else if (start !== undefined) s[startProp] = px(start);
   else if (end !== undefined) s[endProp] = px(end);
   // never leave both unset, the static position of an abspos flex child depends on justify-content

@@ -79,6 +79,22 @@ describe('absolute children', () => {
     expect(rect(b.children[0])).toEqual([62, 0, 38, 18]);
   });
 
+  it('center', () => {
+    const b = layout({
+      type: 'frame',
+      width: 100,
+      height: 80,
+      children: [
+        { type: 'box', position: 'absolute', center: 'both', width: 40, height: 20 },
+        { type: 'box', position: 'absolute', center: 'x', top: 3, width: 10, height: 10 },
+      ],
+    });
+    expect(b.children.map(rect)).toEqual([
+      [30, 30, 40, 20],
+      [45, 3, 10, 10],
+    ]);
+  });
+
   it('css', () => {
     const c = toCSS({
       type: 'frame',

@@ -198,14 +198,27 @@ class Ctx {
     if (typeof c.h === 'number') h = clampH(c, c.h);
     else if (c.h === 'fill') h = clampH(c, ph - (s.top ?? 0) - (s.bottom ?? 0));
     else h = clampH(c, this.contentHeight(c, w) + padY(c));
+    const cx = s.center === 'x' || s.center === 'both';
+    const cy = s.center === 'y' || s.center === 'both';
     // a stretched box that hit its max is over-constrained, CSS keeps the start edge
-    const x = c.w === 'fill' ? (s.left ?? 0) : inset(pw, w, s.left, s.right);
-    const y = c.h === 'fill' ? (s.top ?? 0) : inset(ph, h, s.top, s.bottom);
+    const x = c.w === 'fill' ? (s.left ?? 0) : inset(pw, w, s.left, s.right, cx);
+    const y = c.h === 'fill' ? (s.top ?? 0) : inset(ph, h, s.top, s.bottom, cy);
     return this.place(c, x, y, w, h);
   }
 }
 
-function inset(outer: number, size: number, start: number | undefined, end: number | undefined) {
+function inset(
+  outer: number,
+  size: number,
+  start: number | undefined,
+  end: number | undefined,
+  center: boolean,
+) {
+  if (center) {
+    // exported as inset 0 + auto margins, which pin to the start edge when the box doesn't fit
+    const free = outer - size;
+    return free > 0 ? free / 2 : 0;
+  }
   if (start !== undefined) return start;
   if (end !== undefined) return outer - end - size;
   return 0;

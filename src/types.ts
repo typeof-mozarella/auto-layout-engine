@@ -32,6 +32,8 @@ interface NodeBase {
   right?: number;
   top?: number;
   bottom?: number;
+  /** absolute only: center in the parent along x, y or both (insets are ignored on that axis) */
+  center?: 'x' | 'y' | 'both';
 }
 
 export interface FrameNode extends NodeBase {
