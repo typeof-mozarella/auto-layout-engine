@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { LayoutNode } from '../src/index.js';
 import { fixtures } from './fixtures.js';
+import { randomTree } from './fuzz.js';
 
 // Renders toHTML() output in Chromium and compares every element's box with
 // what layout() says. Text is measured by the DOM measurer in the same page.
@@ -61,12 +62,27 @@ async function boxes(page: Page, tree: LayoutNode) {
   }, tree);
 }
 
+const mismatches = (result: Awaited<ReturnType<typeof boxes>>) =>
+  result.filter((r) => r.engine.some((v, i) => Math.abs(v - r.browser[i]) > TOLERANCE));
+
 for (const [name, tree] of Object.entries(fixtures)) {
   test(name, async ({ page }) => {
-    const result = await boxes(page, tree);
-    const off = result.filter((r) =>
-      r.engine.some((v, i) => Math.abs(v - r.browser[i]) > TOLERANCE),
-    );
-    expect(off).toEqual([]);
+    expect(mismatches(await boxes(page, tree))).toEqual([]);
+  });
+}
+
+// random trees, FUZZ_SEEDS=2000 for a longer run
+const SEEDS = Number(process.env.FUZZ_SEEDS ?? 200);
+const BATCH = 25;
+
+for (let from = 1; from <= SEEDS; from += BATCH) {
+  const to = Math.min(SEEDS, from + BATCH - 1);
+  test(`fuzz ${from}-${to}`, async ({ page }) => {
+    const failed: { seed: number; off: ReturnType<typeof mismatches> }[] = [];
+    for (let seed = from; seed <= to; seed++) {
+      const off = mismatches(await boxes(page, randomTree(seed)));
+      if (off.length) failed.push({ seed, off: off.slice(0, 3) });
+    }
+    expect(failed).toEqual([]);
   });
 }
