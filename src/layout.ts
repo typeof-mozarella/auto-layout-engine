@@ -202,8 +202,8 @@ class Ctx {
     const cx = s.center === 'x' || s.center === 'both';
     const cy = s.center === 'y' || s.center === 'both';
     // a stretched box that hit its max is over-constrained, CSS keeps the start edge
-    const x = c.w === 'fill' ? (s.left ?? 0) : inset(pw, w, s.left, s.right, cx);
-    const y = c.h === 'fill' ? (s.top ?? 0) : inset(ph, h, s.top, s.bottom, cy);
+    const x = c.w === 'fill' ? (s.left ?? 0) : inset(pw, w, s.left, s.right, cx && 'x');
+    const y = c.h === 'fill' ? (s.top ?? 0) : inset(ph, h, s.top, s.bottom, cy && 'y');
     return this.place(c, x, y, w, h);
   }
 }
@@ -213,12 +213,13 @@ function inset(
   size: number,
   start: number | undefined,
   end: number | undefined,
-  center: boolean,
+  center: false | 'x' | 'y',
 ) {
   if (center) {
-    // exported as inset 0 + auto margins, which pin to the start edge when the box doesn't fit
+    // exported as inset 0 + auto margins. When the box doesn't fit CSS 2.1 pins
+    // it to the left edge, but vertically it stays centered (10.3.7 vs 10.6.4)
     const free = outer - size;
-    return free > 0 ? free / 2 : 0;
+    return center === 'x' && free < 0 ? 0 : free / 2;
   }
   if (start !== undefined) return start;
   if (end !== undefined) return outer - end - size;

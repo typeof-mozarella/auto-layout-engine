@@ -95,6 +95,16 @@ describe('absolute children', () => {
     ]);
   });
 
+  it('center when it does not fit: left edge, but still centered vertically', () => {
+    const b = layout({
+      type: 'frame',
+      width: 50,
+      height: 50,
+      children: [{ type: 'box', position: 'absolute', center: 'both', width: 80, height: 70 }],
+    });
+    expect(rect(b.children[0])).toEqual([0, -10, 80, 70]);
+  });
+
   it('css', () => {
     const c = toCSS({
       type: 'frame',
