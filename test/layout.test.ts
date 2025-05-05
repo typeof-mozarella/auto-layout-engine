@@ -281,3 +281,10 @@ describe('root', () => {
     expect([b.width, b.height]).toEqual([0, 10]);
   });
 });
+
+describe('min vs max', () => {
+  it('min wins when they disagree (css order)', () => {
+    const b = layout({ type: 'box', width: 50, minWidth: 80, maxWidth: 60, height: 10 });
+    expect(b.width).toBe(80);
+  });
+});

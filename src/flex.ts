@@ -11,7 +11,8 @@ export interface FlexItem {
   pad: number;
 }
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+// min wins over max, same order as CSS
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, hi));
 
 /** border box size before any growing */
 export const outerHypothetical = (it: FlexItem) => clamp(it.base, it.min, it.max) + it.pad;

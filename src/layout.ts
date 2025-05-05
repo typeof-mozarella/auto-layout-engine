@@ -11,7 +11,8 @@ import type { Align, LayoutBox, LayoutNode, LayoutOptions, TextNode } from './ty
 // Two passes: widths never depend on heights, but heights do depend on widths
 // (wrapped text), so every width is settled before anything asks for a height.
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+// min wins over max, same order as CSS
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, hi));
 const padX = (n: RNode) => n.pad.left + n.pad.right;
 const padY = (n: RNode) => n.pad.top + n.pad.bottom;
 // box-sizing: border-box, so padding is a hard floor whatever the size says
