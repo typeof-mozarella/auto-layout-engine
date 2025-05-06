@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react';
 import { createDomMeasurer, layout, type LayoutNode } from '../../src/index.js';
 import { Canvas } from './Canvas';
 import { ExportPanel } from './ExportPanel';
+import { Inspector } from './Inspector';
 import { presets } from './presets';
+import { boxAt } from './boxes';
+import { getAt, updateAt } from './tree';
 import './styles.css';
 
 export function App() {
@@ -18,6 +21,9 @@ export function App() {
     setSelected('r');
   };
 
+  const node = getAt(tree, selected) ?? tree;
+  const box = boxAt(result, selected) ?? result;
+
   return (
     <div className="app">
       <header className="bar">
@@ -31,13 +37,24 @@ export function App() {
           {Math.round(result.width)} × {Math.round(result.height)}
         </span>
       </header>
-      <Canvas
-        root={result}
-        selected={selected}
-        onSelect={setSelected}
-        onResize={(width, height) => setTree((t) => ({ ...t, width, height }))}
-      />
-      <ExportPanel tree={tree} />
+      <div className="body">
+        <div className="center">
+          <Canvas
+            root={result}
+            selected={selected}
+            onSelect={setSelected}
+            onResize={(width, height) => setTree((t) => ({ ...t, width, height }))}
+          />
+          <ExportPanel tree={tree} />
+        </div>
+        <Inspector
+          node={node}
+          size={box}
+          onChange={(patch) =>
+            setTree((t) => updateAt(t, selected, (n) => ({ ...n, ...patch }) as LayoutNode))
+          }
+        />
+      </div>
     </div>
   );
 }
