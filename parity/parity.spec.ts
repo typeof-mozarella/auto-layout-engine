@@ -77,11 +77,18 @@ const BATCH = 25;
 
 for (let from = 1; from <= SEEDS; from += BATCH) {
   const to = Math.min(SEEDS, from + BATCH - 1);
-  test(`fuzz ${from}-${to}`, async ({ page }) => {
+  test(`fuzz ${from}-${to}`, async ({ page }, info) => {
     const failed: { seed: number; off: ReturnType<typeof mismatches> }[] = [];
     for (let seed = from; seed <= to; seed++) {
-      const off = mismatches(await boxes(page, randomTree(seed)));
-      if (off.length) failed.push({ seed, off: off.slice(0, 3) });
+      const tree = randomTree(seed);
+      const off = mismatches(await boxes(page, tree));
+      if (!off.length) continue;
+      failed.push({ seed, off: off.slice(0, 3) });
+      // paste into the sandbox (import json) to look at it
+      await info.attach(`seed-${seed}.json`, {
+        body: JSON.stringify(tree, null, 2),
+        contentType: 'application/json',
+      });
     }
     expect(failed).toEqual([]);
   });
