@@ -69,7 +69,7 @@ export function breakLines<T>(items: T[], size: (item: T) => number, inner: numb
   let used = 0;
   for (const it of items) {
     const s = size(it);
-    if (line.length && used + gap + s >= inner) {
+    if (line.length && used + gap + s > inner) {
       lines.push(line);
       line = [it];
       used = s;

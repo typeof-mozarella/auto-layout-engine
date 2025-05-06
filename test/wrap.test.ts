@@ -69,6 +69,17 @@ describe('wrap', () => {
     ]);
   });
 
+  it('an exact fit stays on the line', () => {
+    const b = layout({
+      type: 'frame',
+      width: 100,
+      wrap: true,
+      gap: 10,
+      children: [box(45, 10), box(45, 10)],
+    });
+    expect(b.children.map((c) => c.y)).toEqual([0, 0]);
+  });
+
   it('is ignored for columns', () => {
     const b = layout({
       type: 'frame',
