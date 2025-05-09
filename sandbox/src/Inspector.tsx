@@ -96,6 +96,14 @@ export function Inspector({
         current={size.height}
         onChange={(height) => onChange({ height })}
       />
+      <Field label="min / max w">
+        <Num value={node.minWidth} onChange={(minWidth) => onChange({ minWidth })} />
+        <Num value={node.maxWidth} onChange={(maxWidth) => onChange({ maxWidth })} />
+      </Field>
+      <Field label="min / max h">
+        <Num value={node.minHeight} onChange={(minHeight) => onChange({ minHeight })} />
+        <Num value={node.maxHeight} onChange={(maxHeight) => onChange({ maxHeight })} />
+      </Field>
       {node.type === 'frame' && (
         <>
           <h3>auto layout</h3>
@@ -138,6 +146,81 @@ export function Inspector({
               value={node.crossAlign ?? 'start'}
               options={ALIGN}
               onChange={(crossAlign: Align) => onChange({ crossAlign })}
+            />
+          </Field>
+          {(node.direction ?? 'row') === 'row' && (
+            <Field label="wrap">
+              <input
+                type="checkbox"
+                checked={!!node.wrap}
+                onChange={(e) => onChange({ wrap: e.target.checked })}
+              />
+            </Field>
+          )}
+          {node.wrap && (
+            <>
+              <Field label="cross gap">
+                <Num
+                  value={node.crossGap === 'auto' ? undefined : node.crossGap}
+                  onChange={(crossGap) => onChange({ crossGap })}
+                />
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={node.crossGap === 'auto'}
+                    onChange={(e) => onChange({ crossGap: e.target.checked ? 'auto' : 0 })}
+                  />
+                  auto
+                </label>
+              </Field>
+              <Field label="lines">
+                <Segmented
+                  value={node.alignContent ?? node.crossAlign ?? 'start'}
+                  options={ALIGN}
+                  onChange={(alignContent: Align) => onChange({ alignContent })}
+                />
+              </Field>
+            </>
+          )}
+        </>
+      )}
+      {node.type === 'text' && (
+        <>
+          <h3>text</h3>
+          <textarea
+            rows={3}
+            value={node.text}
+            onChange={(e) => onChange({ text: e.target.value })}
+          />
+          <Field label="size / line">
+            <Num value={node.fontSize} onChange={(fontSize) => onChange({ fontSize })} />
+            <Num value={node.lineHeight} onChange={(lineHeight) => onChange({ lineHeight })} />
+          </Field>
+        </>
+      )}
+      <h3>position</h3>
+      <Field label="mode">
+        <Segmented
+          value={node.position ?? 'auto'}
+          options={['auto', 'absolute'] as const}
+          onChange={(position) => onChange({ position })}
+        />
+      </Field>
+      {node.position === 'absolute' && (
+        <>
+          <Field label="left / right">
+            <Num value={node.left} onChange={(left) => onChange({ left })} />
+            <Num value={node.right} onChange={(right) => onChange({ right })} />
+          </Field>
+          <Field label="top / bottom">
+            <Num value={node.top} onChange={(top) => onChange({ top })} />
+            <Num value={node.bottom} onChange={(bottom) => onChange({ bottom })} />
+          </Field>
+          <Field label="center">
+            <Segmented
+              value={node.center ?? 'none'}
+              options={['none', 'x', 'y', 'both'] as const}
+              onChange={(c) => onChange({ center: c === 'none' ? undefined : c })}
             />
           </Field>
         </>
