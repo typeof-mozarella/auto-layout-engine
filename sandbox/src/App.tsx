@@ -5,7 +5,8 @@ import { ExportPanel } from './ExportPanel';
 import { Inspector } from './Inspector';
 import { presets } from './presets';
 import { boxAt } from './boxes';
-import { getAt, updateAt } from './tree';
+import { Outline, type OutlineActions } from './Outline';
+import { appendTo, getAt, move, parentPath, removeAt, updateAt } from './tree';
 import './styles.css';
 
 export function App() {
@@ -24,6 +25,31 @@ export function App() {
   const node = getAt(tree, selected) ?? tree;
   const box = boxAt(result, selected) ?? result;
 
+  const actions: OutlineActions = {
+    add(type) {
+      // into the selected frame, or next to the selected leaf
+      const target = node.type === 'frame' ? selected : parentPath(selected);
+      const child: LayoutNode =
+        type === 'frame'
+          ? { type, padding: 8, gap: 8, children: [] }
+          : type === 'text'
+            ? { type, text: 'New text', fontFamily: 'Liberation Sans, Arial, sans-serif' }
+            : { type, width: 40, height: 40 };
+      const [next, path] = appendTo(tree, target, child);
+      setTree(next);
+      setSelected(path);
+    },
+    remove() {
+      setTree(removeAt(tree, selected));
+      setSelected(parentPath(selected) || 'r');
+    },
+    move(delta) {
+      const [next, path] = move(tree, selected, delta);
+      setTree(next);
+      setSelected(path);
+    },
+  };
+
   return (
     <div className="app">
       <header className="bar">
@@ -38,6 +64,7 @@ export function App() {
         </span>
       </header>
       <div className="body">
+        <Outline tree={tree} selected={selected} onSelect={setSelected} actions={actions} />
         <div className="center">
           <Canvas
             root={result}

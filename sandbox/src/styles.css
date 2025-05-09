@@ -229,3 +229,71 @@ body {
   margin-bottom: 8px;
   font: inherit;
 }
+
+.outline {
+  width: 220px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #ddd;
+}
+
+.outline ul {
+  flex: 1;
+  margin: 0;
+  padding: 4px 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.outline li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 8px;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.outline li.on {
+  background: #dbeafe;
+}
+
+.outline-bar {
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #eee;
+}
+
+.outline-bar:last-child {
+  border-top: 1px solid #eee;
+  border-bottom: 0;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.dot-frame {
+  border: 1.5px solid #7c3aed;
+}
+
+.dot-box {
+  background: #c4b5fd;
+}
+
+.dot-text {
+  background: #fbbf24;
+}
+
+.tag {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: 10px;
+}
