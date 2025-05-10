@@ -6,3 +6,5 @@ export type { CssNode, Style, HtmlOptions } from './css.js';
 export { flatten, findById } from './boxes.js';
 export type { FlatBox } from './boxes.js';
 export { createDomMeasurer } from './dom.js';
+export { validate } from './validate.js';
+export type { Issue } from './validate.js';
