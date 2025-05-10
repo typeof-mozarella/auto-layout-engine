@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import type { LayoutBox, TextNode } from '../../src/index.js';
-import { textStyle } from '../../src/index.js';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { LayoutBox, LayoutNode, TextNode } from '../../src/index.js';
+import { flatten, textStyle, toHTML } from '../../src/index.js';
 
 function cssProps(style: Record<string, string>) {
   // 'font-size' -> fontSize for React
@@ -96,20 +96,58 @@ function Handles({
   );
 }
 
+/**
+ * The exported HTML rendered by the browser, under the engine's boxes.
+ * Reports how many boxes differ by more than half a pixel.
+ */
+function Overlay({
+  tree,
+  root,
+  onDiff,
+}: {
+  tree: LayoutNode;
+  root: LayoutBox;
+  onDiff: (count: number) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const html = useMemo(() => toHTML(tree, { paths: true }), [tree]);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const o = el.firstElementChild!.getBoundingClientRect();
+    let diff = 0;
+    for (const b of flatten(root)) {
+      const r = el.querySelector(`[data-path="${b.path}"]`)?.getBoundingClientRect();
+      if (!r) continue;
+      const got = [r.left - o.left, r.top - o.top, r.width, r.height];
+      const want = [b.x, b.y, b.width, b.height];
+      if (got.some((v, i) => Math.abs(v - want[i]) > 0.5)) diff++;
+    }
+    onDiff(diff);
+  }, [html, root, onDiff]);
+  return <div ref={ref} className="overlay" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
 export function Canvas({
+  tree,
   root,
   selected,
+  overlay,
   onSelect,
   onResize,
+  onDiff,
 }: {
+  tree: LayoutNode;
   root: LayoutBox;
   selected: string;
+  overlay: boolean;
   onSelect: (path: string) => void;
   onResize: (width: number, height: number) => void;
+  onDiff: (count: number) => void;
 }) {
   return (
     <div className="canvas" onPointerDown={() => onSelect('r')}>
       <div className="stage">
+        {overlay && <Overlay tree={tree} root={root} onDiff={onDiff} />}
         <Node box={root} path="r" selected={selected} onSelect={onSelect} />
         <Handles box={root} onResize={onResize} />
       </div>

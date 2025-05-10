@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { createDomMeasurer, layout, type LayoutNode } from '../../src/index.js';
 import { Canvas } from './Canvas';
 import { ExportPanel } from './ExportPanel';
@@ -13,6 +13,9 @@ export function App() {
   const [preset, setPreset] = useState('card');
   const [tree, setTree] = useState<LayoutNode>(presets.card);
   const [selected, setSelected] = useState('r');
+  const [overlay, setOverlay] = useState(false);
+  const [diff, setDiff] = useState(0);
+  const onDiff = useCallback((n: number) => setDiff(n), []);
   const measureText = useMemo(() => createDomMeasurer(), []);
   const result = useMemo(() => layout(tree, { measureText }), [tree, measureText]);
 
@@ -62,13 +65,26 @@ export function App() {
         <span className="muted">
           {Math.round(result.width)} × {Math.round(result.height)}
         </span>
+        <span className="spacer" />
+        <label className="check">
+          <input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} />
+          browser overlay
+        </label>
+        {overlay && (
+          <span className={diff ? 'badge bad' : 'badge ok'}>
+            {diff ? `${diff} boxes differ` : 'matches the browser'}
+          </span>
+        )}
       </header>
       <div className="body">
         <Outline tree={tree} selected={selected} onSelect={setSelected} actions={actions} />
         <div className="center">
           <Canvas
+            tree={tree}
             root={result}
             selected={selected}
+            overlay={overlay}
+            onDiff={onDiff}
             onSelect={setSelected}
             onResize={(width, height) => setTree((t) => ({ ...t, width, height }))}
           />
