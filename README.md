@@ -1,11 +1,20 @@
 # auto-layout-engine
 
-Figma-style auto layout in TypeScript: frames stack their children in a row or
-a column, and every node is either a fixed size, hugs its content or fills
-what's left.
+Figma-style auto layout in TypeScript, with a CSS flexbox export that renders
+the same boxes in a browser.
 
-Work in progress. The idea is to compute the same boxes Figma would, and to be
-able to export the result as plain CSS flexbox.
+- frames stack children in a **row** or a **column**, with gap, padding and alignment
+- every node is **fixed**, **hugs** its content or **fills** what's left
+- min / max sizes, **wrap** with a separate cross gap, `space-between` on both axes
+- **absolutely positioned** children with insets or centering
+- **text** measured by a callback (DOM, canvas, a font library, or the fixed-width one for tests)
+- `toCSS()` / `toHTML()`: the same tree as plain flexbox
+- **parity tests**: fixtures and a few hundred random trees rendered in headless
+  Chromium, every box compared with the engine's output
+
+No dependencies. Not on npm (yet), build it from source.
+
+## Example
 
 ```ts
 import { layout, monoMeasurer } from 'auto-layout-engine';
@@ -24,35 +33,93 @@ const root = layout(
   },
   { measureText: monoMeasurer() },
 );
-// root.children[1] -> { x: 16, y: 44, width: 288, height: 120, ... }
+
+root.children[1]; // { x: 16, y: 44, width: 288, height: 120, children: [], ... }
 ```
 
-## What works
+`layout()` returns a tree of boxes. `x` / `y` are relative to the parent,
+`flatten()` gives absolute ones.
 
-- `direction`: `row` | `column`
-- `width` / `height`: a number, `'hug'` or `'fill'`
-- `gap` (or `'auto'` for space-between), `padding` (number, `[v, h]`, `[t, r, b, l]` or an object)
-- `align` (along the direction) and `crossAlign`
-- `minWidth` / `maxWidth` / `minHeight` / `maxHeight`
-- absolutely positioned children (`position: 'absolute'` + `left` / `right` / `top` / `bottom`)
-- text nodes, measured by a callback you pass in
-- `toCSS()` / `toHTML()`: the same tree as plain CSS flexbox
+In a browser, measure text with the DOM so it matches what the browser would
+render:
 
-## Does it match the browser?
+```ts
+import { createDomMeasurer, layout, toHTML } from 'auto-layout-engine';
 
-That's what the parity tests are for. Each fixture in `parity/fixtures.ts` is
-rendered with `toHTML()` in headless Chromium, `layout()` runs in the same page
-(text measured with `createDomMeasurer()`), and every box has to match within
-half a pixel.
+const boxes = layout(tree, { measureText: createDomMeasurer() });
+const html = toHTML(tree); // nested divs, inline flexbox styles
+```
 
-They caught a few things already: fill items with padding don't split evenly
-in CSS, stretched items that hit max-height don't follow `align-items`, and
-`width: auto` is not the same as hug inside a column.
+## Nodes
+
+```ts
+type Sizing = number | 'hug' | 'fill';
+
+{ type: 'frame', direction?: 'row' | 'column', gap?: number | 'auto', padding?,
+  align?: 'start' | 'center' | 'end', crossAlign?, wrap?, crossGap?: number | 'auto',
+  alignContent?, children? }
+{ type: 'box' }
+{ type: 'text', text, fontFamily?, fontSize?, lineHeight?, fontWeight?, measure? }
+
+// on every node
+width?: Sizing; height?: Sizing;        // default 'hug'
+minWidth?, maxWidth?, minHeight?, maxHeight?
+position?: 'auto' | 'absolute'; left?, right?, top?, bottom?, center?: 'x' | 'y' | 'both'
+id?: string
+```
+
+`padding` takes a number, `[vertical, horizontal]`, `[top, right, bottom, left]`
+or `{ left: 8 }`.
+
+A few combinations can't mean what they say (fill inside a parent that hugs,
+wrap on a column...). `layout()` quietly does the sensible thing and
+`validate(tree)` tells you about it.
+
+## Sandbox
+
+```sh
+npm run dev
+```
+
+A small React app (`sandbox/`): pick a preset, drag the frame's corner to
+resize it, edit any node in the inspector, add / remove / reorder children,
+look at the exported HTML. "browser overlay" renders that HTML under the
+engine's boxes and tells you if anything is off.
+
+## Parity with the browser
+
+`npm run test:parity` builds the library, opens a blank page in headless
+Chromium (Playwright) and, for every fixture in `parity/fixtures.ts` and 200
+random trees from `parity/fuzz.ts`:
+
+1. renders `toHTML(tree)`
+2. runs `layout(tree)` in the same page, text measured with `createDomMeasurer()`
+3. compares every box, half a pixel of tolerance
+
+`FUZZ_SEEDS=2000 npm run test:parity` for a longer run. The fuzz test found
+three real bugs on its first run, see [docs/algorithm.md](docs/algorithm.md#10-things-the-parity-tests-taught-me).
+
+The browsers come from the official Playwright image, so the easiest way to
+run it is inside `mcr.microsoft.com/playwright:v1.51.1-noble` (same version as
+`@playwright/test` in package.json).
+
+## Docs
+
+- [docs/algorithm.md](docs/algorithm.md): how the layout is computed, step by step
+- [docs/css-export.md](docs/css-export.md): what maps to what in CSS
 
 ## Dev
 
 ```sh
 npm install
-npm test             # unit tests (vitest)
-npm run test:parity  # builds, then runs the parity tests (needs playwright browsers)
+npm test              # unit tests (vitest)
+npm run test:parity   # parity tests (playwright, see above)
+npm run lint
+npm run typecheck
+npm run build         # library -> dist/
+npm run build:sandbox # sandbox -> dist-sandbox/
 ```
+
+## License
+
+MIT
