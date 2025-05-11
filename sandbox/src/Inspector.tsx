@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Align, LayoutNode, Sizing } from '../../src/index.js';
+import type { Align, Issue, LayoutNode, Sizing } from '../../src/index.js';
 
 type Patch = Record<string, unknown>;
 
@@ -72,10 +72,12 @@ const ALIGN = ['start', 'center', 'end'] as const;
 export function Inspector({
   node,
   size,
+  issues,
   onChange,
 }: {
   node: LayoutNode;
   size: { width: number; height: number };
+  issues: Issue[];
   onChange: (patch: Patch) => void;
 }) {
   return (
@@ -84,6 +86,11 @@ export function Inspector({
         {node.type}
         {node.id ? ` #${node.id}` : ''}
       </h2>
+      {issues.map((i) => (
+        <p key={i.code + i.message} className="issue">
+          {i.message}
+        </p>
+      ))}
       <SizingField
         label="width"
         value={node.width}

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { createDomMeasurer, layout, type LayoutNode } from '../../src/index.js';
+import { createDomMeasurer, layout, validate, type LayoutNode } from '../../src/index.js';
 import { Canvas } from './Canvas';
 import { ExportPanel } from './ExportPanel';
 import { Inspector } from './Inspector';
@@ -25,6 +25,7 @@ export function App() {
     setSelected('r');
   };
 
+  const issues = useMemo(() => validate(tree, { measureText }), [tree, measureText]);
   const node = getAt(tree, selected) ?? tree;
   const box = boxAt(result, selected) ?? result;
 
@@ -93,6 +94,7 @@ export function App() {
         <Inspector
           node={node}
           size={box}
+          issues={issues.filter((i) => i.path === selected)}
           onChange={(patch) =>
             setTree((t) => updateAt(t, selected, (n) => ({ ...n, ...patch }) as LayoutNode))
           }

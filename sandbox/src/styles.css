@@ -329,3 +329,12 @@ body {
   outline: 1px dashed rgba(220, 38, 38, 0.7);
   color: transparent;
 }
+
+.issue {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 12px;
+}
