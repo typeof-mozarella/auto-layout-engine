@@ -3,6 +3,31 @@
 Loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions
 before 1.0 can break things between minors.
 
+## [0.2.0] - 2025-05-11
+
+### Added
+
+- `wrap` for row frames, with `crossGap` (a number or `'auto'`) and
+  `alignContent`. Lines break on hypothetical sizes, so fill items wrap by their
+  min width.
+- `center: 'x' | 'y' | 'both'` for absolutely positioned children.
+- `validate()`: reports combinations that `layout()` silently rewrites (fill
+  inside hug, wrap on a column, root fill without a size, min > max...).
+- `fontWeight` on text nodes.
+- Sandbox (`npm run dev`): presets, drag to resize, inspector, outline,
+  exported HTML, and a browser overlay that renders the export under the
+  engine's boxes.
+- Fuzz parity test: random trees from a seed (`FUZZ_SEEDS`), failing trees are
+  attached as JSON.
+- `docs/algorithm.md`, `docs/css-export.md`.
+- `exports` map in package.json.
+
+### Fixed
+
+- min wins over max when they disagree, like CSS.
+- Centered absolute children keep centering vertically when they overflow.
+- Wrap: an item that fits exactly stays on the line.
+
 ## [0.1.0] - 2025-03-25
 
 First tagged version.
