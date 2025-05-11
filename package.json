@@ -5,11 +5,28 @@
   "type": "module",
   "license": "MIT",
   "author": "typeof-mozarella",
+  "keywords": [
+    "auto layout",
+    "flexbox",
+    "layout",
+    "figma",
+    "css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
     "dist"
   ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc && tsc -p sandbox",
@@ -20,7 +37,8 @@
     "preview": "vite preview",
     "lint": "eslint src test parity sandbox *.config.ts",
     "format": "prettier --write src test parity sandbox",
-    "format:check": "prettier --check src test parity sandbox"
+    "format:check": "prettier --check src test parity sandbox",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^9.24.0",
