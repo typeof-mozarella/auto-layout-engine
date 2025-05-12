@@ -24,7 +24,7 @@ Every node has `width` and `height`, each one of:
 | ------- | --------------------------------------------------------------------- |
 | number  | fixed, border box                                                     |
 | `'hug'` | as big as the content (plus padding), the default                     |
-| `'fill'` | along the parent's direction: share the leftover space; across it: stretch |
+| `'fill'` | along the parent's direction: share the left over space; across it: stretch |
 
 plus `minWidth` / `maxWidth` / `minHeight` / `maxHeight`, and
 `position: 'absolute'` to take a node out of the flow.
@@ -67,7 +67,7 @@ There is no third pass. A height never feeds back into a width.
 same thing as its *max-content contribution* in CSS:
 
 - fixed: the number, clamped
-- box: 0 (plus nothing, boxes have no padding)
+- box: 0 (boxes have no content and no padding)
 - text: `measure(node, undefined).width`, the unwrapped line
 - row frame: the sum of the children's intrinsic widths, plus gaps, plus padding
 - column frame: the widest child, plus padding
