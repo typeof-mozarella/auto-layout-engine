@@ -88,6 +88,8 @@ export interface LayoutOptions {
   /** space available to a root set to 'fill' (a root with nothing to fill hugs) */
   width?: number;
   height?: number;
+  /** snap the result to whole pixels */
+  round?: boolean;
 }
 
 export interface LayoutBox {

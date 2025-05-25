@@ -30,3 +30,14 @@ export function findById(root: LayoutBox, id: string): LayoutBox | undefined {
   }
   return undefined;
 }
+
+export function roundBoxes(b: LayoutBox): LayoutBox {
+  return {
+    ...b,
+    x: Math.round(b.x),
+    y: Math.round(b.y),
+    width: Math.round(b.width),
+    height: Math.round(b.height),
+    children: b.children.map(roundBoxes),
+  };
+}

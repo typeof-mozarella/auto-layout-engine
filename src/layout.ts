@@ -5,6 +5,7 @@ import {
   resolveFlexibleLengths,
   type FlexItem,
 } from './flex.js';
+import { roundBoxes } from './boxes.js';
 import { resolveTree, type RNode } from './resolve.js';
 import type { Align, LayoutBox, LayoutNode, LayoutOptions, TextNode } from './types.js';
 
@@ -234,5 +235,6 @@ export function layout(root: LayoutNode, opts: LayoutOptions = {}): LayoutBox {
   if (typeof r.h === 'number') h = clampH(r, r.h);
   else if (r.h === 'fill') h = clampH(r, opts.height!);
   else h = clampH(r, ctx.contentHeight(r, w) + padY(r));
-  return ctx.place(r, 0, 0, w, h);
+  const box = ctx.place(r, 0, 0, w, h);
+  return opts.round ? roundBoxes(box) : box;
 }
