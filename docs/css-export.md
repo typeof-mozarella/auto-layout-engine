@@ -83,4 +83,5 @@ very same styles, and the line breaks will match.
 ## Not exported
 
 - anything visual (fills, strokes, radius); this is layout only
-- fractional sizes are written as they are
+- fractional sizes are written as they are. `layout(tree, { round: true })`
+  snaps the engine's boxes to whole pixels, the export stays exact

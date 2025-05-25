@@ -31,13 +31,25 @@ export function findById(root: LayoutBox, id: string): LayoutBox | undefined {
   return undefined;
 }
 
-export function roundBoxes(b: LayoutBox): LayoutBox {
-  return {
-    ...b,
-    x: Math.round(b.x),
-    y: Math.round(b.y),
-    width: Math.round(b.width),
-    height: Math.round(b.height),
-    children: b.children.map(roundBoxes),
+/**
+ * Snaps edges, not sizes, to whole pixels: rounding x and width separately
+ * leaves 1px gaps (or overlaps) between neighbours that should touch.
+ */
+export function roundBoxes(root: LayoutBox): LayoutBox {
+  // ax/ay: unrounded absolute origin of the parent, rx/ry: its rounded one
+  const walk = (b: LayoutBox, ax: number, ay: number, rx: number, ry: number): LayoutBox => {
+    const x = ax + b.x;
+    const y = ay + b.y;
+    const left = Math.round(x);
+    const top = Math.round(y);
+    return {
+      ...b,
+      x: left - rx,
+      y: top - ry,
+      width: Math.round(x + b.width) - left,
+      height: Math.round(y + b.height) - top,
+      children: b.children.map((c) => walk(c, x, y, left, top)),
+    };
   };
+  return walk(root, 0, 0, 0, 0);
 }
