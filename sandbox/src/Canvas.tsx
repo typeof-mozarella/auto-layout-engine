@@ -60,24 +60,27 @@ interface Drag {
   height: number;
 }
 
-function Handles({
-  box,
-  onResize,
-}: {
-  box: LayoutBox;
-  onResize: (width: number, height: number) => void;
-}) {
+export type Resize = { width?: number; height?: number };
+
+function Handles({ box, onResize }: { box: LayoutBox; onResize: (size: Resize) => void }) {
   const [drag, setDrag] = useState<Drag | null>(null);
 
   const down = (edge: Edge) => (e: React.PointerEvent) => {
     e.preventDefault();
+    e.stopPropagation();
+    // keep getting moves when the pointer leaves the (small) handle
+    e.currentTarget.setPointerCapture(e.pointerId);
     setDrag({ edge, x: e.clientX, y: e.clientY, width: box.width, height: box.height });
   };
   const move = (e: React.PointerEvent) => {
     if (!drag) return;
-    const w = drag.edge === 'bottom' ? drag.width : drag.width + e.clientX - drag.x;
-    const h = drag.edge === 'right' ? drag.height : drag.height + e.clientY - drag.y;
-    onResize(Math.max(0, Math.round(w)), Math.max(0, Math.round(h)));
+    const size: Resize = {};
+    // only the dragged axis becomes fixed
+    if (drag.edge !== 'bottom')
+      size.width = Math.max(0, Math.round(drag.width + e.clientX - drag.x));
+    if (drag.edge !== 'right')
+      size.height = Math.max(0, Math.round(drag.height + e.clientY - drag.y));
+    onResize(size);
   };
   const up = () => setDrag(null);
 
@@ -90,6 +93,7 @@ function Handles({
           onPointerDown={down(edge)}
           onPointerMove={move}
           onPointerUp={up}
+          onLostPointerCapture={up}
         />
       ))}
     </div>
@@ -141,7 +145,7 @@ export function Canvas({
   selected: string;
   overlay: boolean;
   onSelect: (path: string) => void;
-  onResize: (width: number, height: number) => void;
+  onResize: (size: Resize) => void;
   onDiff: (count: number) => void;
 }) {
   return (

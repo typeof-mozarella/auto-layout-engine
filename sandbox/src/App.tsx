@@ -87,7 +87,7 @@ export function App() {
             overlay={overlay}
             onDiff={onDiff}
             onSelect={setSelected}
-            onResize={(width, height) => setTree((t) => ({ ...t, width, height }))}
+            onResize={(size) => setTree((t) => ({ ...t, ...size }))}
           />
           <ExportPanel tree={tree} />
         </div>
