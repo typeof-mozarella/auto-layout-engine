@@ -14,6 +14,8 @@ the same boxes in a browser.
 
 No dependencies. Not on npm (yet), build it from source.
 
+![the sandbox: outline, canvas, inspector and the exported HTML](docs/img/sandbox.png)
+
 ## Example
 
 ```ts
@@ -81,10 +83,16 @@ wrap on a column...). `layout()` quietly does the sensible thing and
 npm run dev
 ```
 
-A small React app (`sandbox/`): pick a preset, drag the frame's corner to
+A small React app (`sandbox/`): pick a preset, drag the frame's edges to
 resize it, edit any node in the inspector, add / remove / reorder children,
-look at the exported HTML. "browser overlay" renders that HTML under the
-engine's boxes and tells you if anything is off.
+look at the exported HTML.
+
+![the card preset dragged wider, the text re-wraps](docs/img/resize.png)
+
+"browser overlay" renders that HTML under the engine's boxes (dashed red) and
+tells you if anything is off:
+
+![tags preset with the browser overlay on](docs/img/overlay.png)
 
 ## Parity with the browser
 
@@ -107,6 +115,9 @@ run it is inside `mcr.microsoft.com/playwright:v1.51.1-noble` (same version as
 
 - [docs/algorithm.md](docs/algorithm.md): how the layout is computed, step by step
 - [docs/css-export.md](docs/css-export.md): what maps to what in CSS
+
+The screenshots in this README come from `npm run screenshots`
+(`scripts/screenshots.spec.ts`), same Playwright image.
 
 ## Dev
 
