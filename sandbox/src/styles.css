@@ -338,3 +338,59 @@ body {
   color: #92400e;
   font-size: 12px;
 }
+
+.tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.tabs button {
+  border: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: none;
+  color: #6b7280;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tabs button.on {
+  background: #f3f4f6;
+  color: #1f2328;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(17, 24, 39, 0.3);
+  z-index: 10;
+}
+
+.dialog {
+  width: 520px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.dialog h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.dialog textarea {
+  width: 100%;
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}

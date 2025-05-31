@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { createDomMeasurer, layout, validate, type LayoutNode } from '../../src/index.js';
 import { Canvas } from './Canvas';
 import { ExportPanel } from './ExportPanel';
+import { ImportDialog } from './ImportDialog';
 import { Inspector } from './Inspector';
 import { presets } from './presets';
 import { boxAt } from './boxes';
@@ -14,6 +15,7 @@ export function App() {
   const [tree, setTree] = useState<LayoutNode>(presets.card);
   const [selected, setSelected] = useState('r');
   const [overlay, setOverlay] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [diff, setDiff] = useState(0);
   const onDiff = useCallback((n: number) => setDiff(n), []);
   const measureText = useMemo(() => createDomMeasurer(), []);
@@ -66,6 +68,7 @@ export function App() {
         <span className="muted">
           {Math.round(result.width)} × {Math.round(result.height)}
         </span>
+        <button onClick={() => setImporting(true)}>import json</button>
         <span className="spacer" />
         <label className="check">
           <input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} />
@@ -100,6 +103,16 @@ export function App() {
           }
         />
       </div>
+      {importing && (
+        <ImportDialog
+          onClose={() => setImporting(false)}
+          onImport={(t) => {
+            setTree(t);
+            setSelected('r');
+            setImporting(false);
+          }}
+        />
+      )}
     </div>
   );
 }
