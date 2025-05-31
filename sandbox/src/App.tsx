@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createDomMeasurer, layout, validate, type LayoutNode } from '../../src/index.js';
 import { Canvas } from './Canvas';
 import { ExportPanel } from './ExportPanel';
 import { ImportDialog } from './ImportDialog';
+import { decode, encode } from './hash';
 import { Inspector } from './Inspector';
 import { presets } from './presets';
 import { boxAt } from './boxes';
@@ -12,7 +13,12 @@ import './styles.css';
 
 export function App() {
   const [preset, setPreset] = useState('card');
-  const [tree, setTree] = useState<LayoutNode>(presets.card);
+  const [tree, setTree] = useState<LayoutNode>(
+    () => decode(location.hash.slice(1)) ?? presets.card,
+  );
+  useEffect(() => {
+    history.replaceState(null, '', `#${encode(tree)}`);
+  }, [tree]);
   const [selected, setSelected] = useState('r');
   const [overlay, setOverlay] = useState(false);
   const [importing, setImporting] = useState(false);
