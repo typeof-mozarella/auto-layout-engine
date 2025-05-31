@@ -1,21 +1,21 @@
 import type { LayoutNode } from '../../src/index.js';
 
-// the current tree lives in the url hash, so a layout can be shared as a link
+// the current tree lives in the url hash, so a layout can be shared as a link.
+// btoa only takes latin-1, so go through utf-8 bytes first
 
 export function encode(tree: LayoutNode): string {
-  const json = JSON.stringify(tree);
-  try {
-    return btoa(json);
-  } catch (e) {
-    console.log('encode failed', e, json.length, json.slice(0, 200));
-    throw e;
-  }
+  const bytes = new TextEncoder().encode(JSON.stringify(tree));
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
 }
 
 export function decode(hash: string): LayoutNode | undefined {
   if (!hash) return undefined;
   try {
-    return JSON.parse(atob(hash)) as LayoutNode;
+    const bin = atob(hash);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes)) as LayoutNode;
   } catch {
     return undefined;
   }
