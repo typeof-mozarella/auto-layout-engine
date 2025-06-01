@@ -35,11 +35,12 @@
     "dev": "vite",
     "build:sandbox": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src test parity sandbox scripts *.config.ts",
-    "format": "prettier --write src test parity sandbox scripts",
-    "format:check": "prettier --check src test parity sandbox scripts",
+    "lint": "eslint src test parity sandbox scripts bench *.config.ts",
+    "format": "prettier --write src test parity sandbox scripts bench",
+    "format:check": "prettier --check src test parity sandbox scripts bench",
     "prepack": "npm run build",
-    "screenshots": "playwright test -c playwright.screenshots.config.ts"
+    "screenshots": "playwright test -c playwright.screenshots.config.ts",
+    "bench": "vitest bench --run"
   },
   "devDependencies": {
     "@eslint/js": "^9.27.0",
