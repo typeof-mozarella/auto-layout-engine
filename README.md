@@ -111,6 +111,20 @@ The browsers come from the official Playwright image, so the easiest way to
 run it is inside `mcr.microsoft.com/playwright:v1.51.1-noble` (same version as
 `@playwright/test` in package.json).
 
+## Performance
+
+Plain recursion plus two caches (intrinsic width per node, height per node and
+width). `npm run bench`, node 22 in a container on my laptop, early June 2025:
+
+| tree                                      | nodes | one layout |
+| ----------------------------------------- | ----: | ---------: |
+| 200 cards in a wrapping grid              |  1201 |    ~0.95 ms |
+| 1000 tags (frame + text each), wrapping   |  2001 |    ~1.9 ms |
+| 100 random fuzz trees in a column         |  ~900 |    ~0.8 ms |
+
+Text is measured with `monoMeasurer()` there; a DOM measurer is a lot slower
+than the layout itself, which is why `createDomMeasurer()` caches.
+
 ## Docs
 
 - [docs/algorithm.md](docs/algorithm.md): how the layout is computed, step by step
