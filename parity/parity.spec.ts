@@ -16,7 +16,8 @@ declare global {
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const ORIGIN = 'http://parity.test';
-const TOLERANCE = 0.5;
+// chromium lays out in 1/64 px units, the worst seen so far is 1/32
+const TOLERANCE = 0.1;
 
 const PAGE = `<!doctype html>
 <html><head><meta charset="utf-8"><style>

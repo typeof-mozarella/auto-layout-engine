@@ -102,7 +102,8 @@ random trees from `parity/fuzz.ts`:
 
 1. renders `toHTML(tree)`
 2. runs `layout(tree)` in the same page, text measured with `createDomMeasurer()`
-3. compares every box, half a pixel of tolerance
+3. compares every box, 0.1px of tolerance (the worst difference so far is 1/32px,
+   Chromium's layout units are 1/64px)
 
 `FUZZ_SEEDS=2000 npm run test:parity` for a longer run. The fuzz test found
 three real bugs on its first run, see [docs/algorithm.md](docs/algorithm.md#10-things-the-parity-tests-taught-me).
