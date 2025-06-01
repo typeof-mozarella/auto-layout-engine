@@ -26,6 +26,8 @@ class Ctx {
   // the same (node, width) gets asked for its height a lot: once for the
   // parent's hug size, again when placing, again in every ancestor's pass
   private heights = new Map<RNode, Map<number, number>>();
+  // intrinsic widths don't depend on anything outside the node, one per node is enough
+  private widths = new Map<RNode, number>();
 
   measure(n: RNode, maxWidth: number | undefined) {
     if (!n.measure)
@@ -35,6 +37,15 @@ class Ctx {
 
   /** width of the content box with nothing constraining it */
   contentWidth(n: RNode): number {
+    let w = this.widths.get(n);
+    if (w === undefined) {
+      w = this.computeWidth(n);
+      this.widths.set(n, w);
+    }
+    return w;
+  }
+
+  private computeWidth(n: RNode): number {
     if (n.kind === 'text') return this.measure(n, undefined).width;
     if (n.kind === 'box') return 0;
     if (n.row) {
