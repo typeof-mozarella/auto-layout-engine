@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { layout, monoMeasurer, type LayoutBox } from '../src/index.js';
+import { layout, createMonoMeasurer, type LayoutBox } from '../src/index.js';
 
-const measureText = monoMeasurer(10, 20);
+const measureText = createMonoMeasurer(10, 20);
 const rect = (b: LayoutBox) => [b.x, b.y, b.width, b.height];
 
 describe('nested frames', () => {

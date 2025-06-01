@@ -1,8 +1,8 @@
 import { bench, describe } from 'vitest';
-import { layout, monoMeasurer, type LayoutNode } from '../src/index.js';
+import { layout, createMonoMeasurer, type LayoutNode } from '../src/index.js';
 import { randomTree } from '../parity/fuzz.js';
 
-const measureText = monoMeasurer();
+const measureText = createMonoMeasurer();
 
 const card = (i: number): LayoutNode => ({
   type: 'frame',

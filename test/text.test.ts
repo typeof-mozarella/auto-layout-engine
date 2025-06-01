@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { layout, monoMeasurer } from '../src/index.js';
+import { createMonoMeasurer, layout, monoMeasurer } from '../src/index.js';
 
-const measureText = monoMeasurer(10, 20);
+const measureText = createMonoMeasurer(10, 20);
 
-describe('monoMeasurer', () => {
-  const m = monoMeasurer(10, 20);
+describe('createMonoMeasurer', () => {
+  it('old name still works', () => {
+    expect(monoMeasurer).toBe(createMonoMeasurer);
+  });
+
+  const m = createMonoMeasurer(10, 20);
   const t = (text: string) => ({ type: 'text' as const, text });
 
   it('one line when unconstrained', () => {
@@ -85,7 +89,7 @@ describe('text', () => {
 
 describe('measure calls', () => {
   it('asks once per (node, width)', () => {
-    const inner = monoMeasurer(10, 20);
+    const inner = createMonoMeasurer(10, 20);
     let calls = 0;
     const measureText: typeof inner = (n, w) => {
       calls++;

@@ -4,7 +4,7 @@ import type { MeasureFn } from './types.js';
  * Fixed-advance measurer: every character is `charWidth` wide and lines break
  * greedily at spaces. Handy for tests and for running outside a browser.
  */
-export function monoMeasurer(charWidth = 8, lineHeight = 20): MeasureFn {
+export function createMonoMeasurer(charWidth = 8, lineHeight = 20): MeasureFn {
   return (node, maxWidth) => {
     const words = node.text.split(/\s+/).filter(Boolean);
     if (!words.length) return { width: 0, height: 0 };
@@ -22,3 +22,6 @@ export function monoMeasurer(charWidth = 8, lineHeight = 20): MeasureFn {
     return { width: Math.max(...lines), height: lines.length * lineHeight };
   };
 }
+
+/** @deprecated renamed to createMonoMeasurer (same naming as createDomMeasurer) */
+export const monoMeasurer = createMonoMeasurer;

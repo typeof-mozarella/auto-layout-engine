@@ -19,7 +19,7 @@ No dependencies. Not on npm (yet), build it from source.
 ## Example
 
 ```ts
-import { layout, monoMeasurer } from 'auto-layout-engine';
+import { layout, createMonoMeasurer } from 'auto-layout-engine';
 
 const root = layout(
   {
@@ -33,7 +33,7 @@ const root = layout(
       { type: 'box', width: 'fill', height: 120 },
     ],
   },
-  { measureText: monoMeasurer() },
+  { measureText: createMonoMeasurer() },
 );
 
 root.children[1]; // { x: 16, y: 44, width: 288, height: 120, children: [], ... }
@@ -120,9 +120,9 @@ width). `npm run bench`, node 22 in a container on my laptop, early June 2025:
 | ----------------------------------------- | ----: | ---------: |
 | 200 cards in a wrapping grid              |  1201 |    ~0.95 ms |
 | 1000 tags (frame + text each), wrapping   |  2001 |    ~1.9 ms |
-| 100 random fuzz trees in a column         |  ~900 |    ~0.8 ms |
+| 100 random fuzz trees in a column         |  ~850 |    ~0.8 ms |
 
-Text is measured with `monoMeasurer()` there; a DOM measurer is a lot slower
+Text is measured with `createMonoMeasurer()` there; a DOM measurer is a lot slower
 than the layout itself, which is why `createDomMeasurer()` caches.
 
 ## Docs

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { monoMeasurer, validate } from '../src/index.js';
+import { createMonoMeasurer, validate } from '../src/index.js';
 
 const codes = (...args: Parameters<typeof validate>) => validate(...args).map((i) => i.code);
 
@@ -15,7 +15,7 @@ describe('validate', () => {
             { type: 'text', text: 'hi' },
           ],
         },
-        { measureText: monoMeasurer() },
+        { measureText: createMonoMeasurer() },
       ),
     ).toEqual([]);
   });
