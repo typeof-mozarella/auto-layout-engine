@@ -130,6 +130,7 @@ than the layout itself, which is why `createDomMeasurer()` caches.
 
 - [docs/algorithm.md](docs/algorithm.md): how the layout is computed, step by step
 - [docs/css-export.md](docs/css-export.md): what maps to what in CSS
+- [docs/differences-from-figma.md](docs/differences-from-figma.md): where this is not quite Figma, and why
 
 The screenshots in this README come from `npm run screenshots`
 (`scripts/screenshots.spec.ts`), same Playwright image.
