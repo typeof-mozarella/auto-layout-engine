@@ -45,22 +45,30 @@ test.beforeEach(async ({ page }) => {
 
 type Rect = [number, number, number, number];
 
-async function boxes(page: Page, tree: LayoutNode) {
-  return page.evaluate((tree) => {
-    const { layout, toHTML, flatten, createDomMeasurer } = window.engine;
-    const stage = document.getElementById('stage')!;
-    stage.innerHTML = toHTML(tree, { paths: true });
-    const o = stage.firstElementChild!.getBoundingClientRect();
-    const measured = flatten(layout(tree, { measureText: createDomMeasurer() }));
-    return measured.map((b) => {
-      const r = stage.querySelector(`[data-path="${b.path}"]`)!.getBoundingClientRect();
-      return {
-        path: b.path,
-        engine: [b.x, b.y, b.width, b.height] as Rect,
-        browser: [r.left - o.left, r.top - o.top, r.width, r.height] as Rect,
-      };
-    });
-  }, tree);
+async function boxes(page: Page, tree: LayoutNode, classes = false) {
+  return page.evaluate(
+    ({ tree, classes }) => {
+      const { layout, toHTML, toStylesheet, flatten, createDomMeasurer } = window.engine;
+      const stage = document.getElementById('stage')!;
+      if (classes) {
+        const { html, css } = toStylesheet(tree, { paths: true });
+        stage.innerHTML = `<style>${css}</style>${html}`;
+      } else {
+        stage.innerHTML = toHTML(tree, { paths: true });
+      }
+      const o = stage.querySelector('[data-path="r"]')!.getBoundingClientRect();
+      const measured = flatten(layout(tree, { measureText: createDomMeasurer() }));
+      return measured.map((b) => {
+        const r = stage.querySelector(`[data-path="${b.path}"]`)!.getBoundingClientRect();
+        return {
+          path: b.path,
+          engine: [b.x, b.y, b.width, b.height] as Rect,
+          browser: [r.left - o.left, r.top - o.top, r.width, r.height] as Rect,
+        };
+      });
+    },
+    { tree, classes },
+  );
 }
 
 const mismatches = (result: Awaited<ReturnType<typeof boxes>>) =>
@@ -71,6 +79,12 @@ for (const [name, tree] of Object.entries(fixtures)) {
     expect(mismatches(await boxes(page, tree))).toEqual([]);
   });
 }
+
+test('toStylesheet renders the same as inline styles', async ({ page }) => {
+  for (const [name, tree] of Object.entries(fixtures)) {
+    expect(mismatches(await boxes(page, tree, true)), name).toEqual([]);
+  }
+});
 
 // random trees, FUZZ_SEEDS=2000 for a longer run
 const SEEDS = Number(process.env.FUZZ_SEEDS ?? 200);
