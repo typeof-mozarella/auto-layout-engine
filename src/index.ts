@@ -1,8 +1,8 @@
 export type * from './types.js';
 export { layout } from './layout.js';
 export { createMonoMeasurer, monoMeasurer } from './measure.js';
-export { toCSS, toHTML, textStyle, styleToString } from './css.js';
-export type { CssNode, Style, HtmlOptions } from './css.js';
+export { toCSS, toHTML, toStylesheet, textStyle, styleToString } from './css.js';
+export type { CssNode, Style, HtmlOptions, StylesheetOptions } from './css.js';
 export { flatten, findById } from './boxes.js';
 export type { FlatBox } from './boxes.js';
 export { createDomMeasurer } from './dom.js';

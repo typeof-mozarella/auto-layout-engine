@@ -153,12 +153,11 @@ export interface HtmlOptions extends LayoutOptions {
   paths?: boolean;
 }
 
-/** nested divs with inline styles, mostly for pasting somewhere and looking at it */
-export function toHTML(root: LayoutNode, opts: HtmlOptions = {}): string {
+function render(root: CssNode, opts: HtmlOptions, styleAttr: (c: CssNode) => string): string {
   const lines: string[] = [];
   const walk = (c: CssNode, depth: number) => {
     const pad = (opts.indent ?? '  ').repeat(depth);
-    let attrs = ` style="${esc(styleToString(c.style))}"`;
+    let attrs = styleAttr(c);
     if (c.node.id !== undefined) attrs = ` data-id="${esc(c.node.id)}"` + attrs;
     if (opts.paths) attrs = ` data-path="${c.path}"` + attrs;
     if (c.text !== undefined) lines.push(`${pad}<div${attrs}>${esc(c.text)}</div>`);
@@ -169,6 +168,43 @@ export function toHTML(root: LayoutNode, opts: HtmlOptions = {}): string {
       lines.push(`${pad}</div>`);
     }
   };
-  walk(toCSS(root, opts), 0);
+  walk(root, 0);
   return lines.join('\n');
+}
+
+/** nested divs with inline styles, mostly for pasting somewhere and looking at it */
+export function toHTML(root: LayoutNode, opts: HtmlOptions = {}): string {
+  return render(toCSS(root, opts), opts, (c) => ` style="${esc(styleToString(c.style))}"`);
+}
+
+export interface StylesheetOptions extends HtmlOptions {
+  /** class name prefix, default 'al' -> .al-0, .al-1, ... */
+  prefix?: string;
+}
+
+/**
+ * Same as toHTML() but with classes and a stylesheet. Nodes with identical
+ * styles share a class, which in a list of cards is most of them.
+ */
+export function toStylesheet(
+  root: LayoutNode,
+  opts: StylesheetOptions = {},
+): { html: string; css: string } {
+  const prefix = opts.prefix ?? 'al';
+  const classes = new Map<string, string>();
+  const rules: string[] = [];
+  const html = render(toCSS(root, opts), opts, (c) => {
+    const key = styleToString(c.style);
+    let name = classes.get(key);
+    if (name === undefined) {
+      name = `${prefix}-${classes.size}`;
+      classes.set(key, name);
+      const body = Object.entries(c.style)
+        .map(([k, v]) => `  ${k}: ${v};`)
+        .join('\n');
+      rules.push(`.${name} {\n${body}\n}`);
+    }
+    return ` class="${name}"`;
+  });
+  return { html, css: rules.join('\n\n') };
 }
