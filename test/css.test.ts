@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toCSS, toHTML } from '../src/index.js';
+import { toCSS, toHTML, toStylesheet } from '../src/index.js';
 
 describe('toCSS', () => {
   it('frame -> flex container', () => {
@@ -108,5 +108,32 @@ describe('toHTML', () => {
     expect(html).toContain('data-id="root"');
     expect(html).toContain('&lt;b&gt;&amp;</div>');
     expect(html.split('\n')).toHaveLength(3);
+  });
+});
+
+describe('toStylesheet', () => {
+  const tree = {
+    type: 'frame' as const,
+    width: 200,
+    gap: 4,
+    children: [
+      { type: 'box' as const, width: 10, height: 10 },
+      { type: 'box' as const, width: 10, height: 10 },
+      { type: 'box' as const, width: 20, height: 10, id: 'wide' },
+    ],
+  };
+
+  it('shares classes between identical styles', () => {
+    const { html, css } = toStylesheet(tree);
+    expect(html.match(/class="al-1"/g)).toHaveLength(2);
+    expect(html).toContain('data-id="wide" class="al-2"');
+    expect(css.match(/^\.al-\d+ \{$/gm)).toHaveLength(3);
+  });
+
+  it('same declarations as the inline version', () => {
+    const { css } = toStylesheet(tree, { prefix: 'x' });
+    expect(css).toContain('.x-0 {\n  box-sizing: border-box;\n  display: flex;');
+    expect(css).toContain('  width: 20px;');
+    expect(toHTML(tree)).not.toContain('class=');
   });
 });
