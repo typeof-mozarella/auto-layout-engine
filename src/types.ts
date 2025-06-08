@@ -1,8 +1,6 @@
 export type Sizing = number | 'hug' | 'fill';
 export type Direction = 'row' | 'column';
 export type Align = 'start' | 'center' | 'end';
-/** crossAlign only. wip */
-export type CrossAlign = Align | 'baseline';
 
 export interface Padding {
   top: number;
@@ -47,7 +45,7 @@ export interface FrameNode extends NodeBase {
   /** along the direction */
   align?: Align;
   /** across the direction */
-  crossAlign?: CrossAlign;
+  crossAlign?: Align;
   /** wrap children onto more lines, row frames only (same as Figma) */
   wrap?: boolean;
   /** space between wrapped lines, 'auto' spreads them out */
@@ -83,13 +81,7 @@ export interface Size {
  * Text measuring is left to the caller (canvas, DOM, a font library...).
  * maxWidth undefined = unconstrained, i.e. one line.
  */
-export type MeasureFn = (
-  node: TextNode,
-  maxWidth: number | undefined,
-) => Size & {
-  /** distance from the top to the first baseline, for crossAlign: 'baseline' */
-  baseline?: number;
-};
+export type MeasureFn = (node: TextNode, maxWidth: number | undefined) => Size;
 
 export interface LayoutOptions {
   measureText?: MeasureFn;
