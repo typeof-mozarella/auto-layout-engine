@@ -3,6 +3,31 @@
 Loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions
 before 1.0 can break things between minors.
 
+## [Unreleased]
+
+### Added
+
+- `round: true` option: snaps the result to whole pixels by rounding edges, so
+  neighbours keep touching.
+- `toStylesheet()`: classes and a stylesheet instead of inline styles, identical
+  styles share a class. The parity tests render it too.
+- `createMonoMeasurer()` (the old `monoMeasurer` name still works, deprecated).
+- Sandbox: JSON tab and import, the tree is kept in the URL hash, keyboard
+  shortcuts, duplicate, a classes + css export tab.
+- `npm run bench` (vitest bench), `npm run screenshots` for the README images.
+- `docs/differences-from-figma.md`.
+
+### Changed
+
+- Intrinsic widths are cached per node: wrapping 1000 items got ~40% faster.
+- Parity tolerance is 0.1px (was 0.5px), CI runs 500 fuzz seeds.
+
+### Fixed
+
+- Sandbox: resizing kept going only while the pointer stayed on the handle,
+  and dragging one edge fixed both sizes.
+- Sandbox: text with characters outside latin-1 broke the URL hash.
+
 ## [0.2.0] - 2025-05-11
 
 ### Added
