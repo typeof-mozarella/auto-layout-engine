@@ -20,7 +20,10 @@ const padY = (n: RNode) => n.pad.top + n.pad.bottom;
 const clampW = (n: RNode, v: number) => Math.max(padX(n), clamp(v, n.minW, n.maxW));
 const clampH = (n: RNode, v: number) => Math.max(padY(n), clamp(v, n.minH, n.maxH));
 
-const offset = (free: number, a: Align) => (a === 'start' ? 0 : a === 'center' ? free / 2 : free);
+// wip: baseline needs the measurer's baseline and the first text of every frame,
+// treated as start until that's there
+const offset = (free: number, a: Align | 'baseline') =>
+  a === 'start' || a === 'baseline' ? 0 : a === 'center' ? free / 2 : free;
 
 class Ctx {
   // the same (node, width) gets asked for its height a lot: once for the

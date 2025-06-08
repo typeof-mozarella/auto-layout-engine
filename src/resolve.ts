@@ -1,5 +1,6 @@
 import type {
   Align,
+  CrossAlign,
   LayoutNode,
   LayoutOptions,
   MeasureFn,
@@ -40,7 +41,7 @@ export interface RNode {
   gap: number;
   spaceBetween: boolean;
   align: Align;
-  crossAlign: Align;
+  crossAlign: CrossAlign;
   wrap: boolean;
   crossGap: number;
   crossSpaceBetween: boolean;
@@ -88,7 +89,11 @@ function resolveNode(n: LayoutNode, opts: LayoutOptions): RNode {
     wrap: (frame?.direction ?? 'row') === 'row' && !!frame?.wrap,
     crossGap: frame?.crossGap === 'auto' ? 0 : (frame?.crossGap ?? 0),
     crossSpaceBetween: frame?.crossGap === 'auto',
-    alignContent: frame?.alignContent ?? frame?.crossAlign ?? 'start',
+    // TODO what does baseline mean for lines? start for now
+    alignContent:
+      frame?.alignContent ??
+      (frame?.crossAlign === 'baseline' ? 'start' : frame?.crossAlign) ??
+      'start',
     absolute: n.position === 'absolute',
     children: [],
     flow: [],
