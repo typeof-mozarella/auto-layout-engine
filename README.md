@@ -77,6 +77,19 @@ A few combinations can't mean what they say (fill inside a parent that hugs,
 wrap on a column...). `layout()` quietly does the sensible thing and
 `validate(tree)` tells you about it.
 
+## API
+
+| function                              | what it does                                                     |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| `layout(tree, options?)`              | computes the boxes; options: `measureText`, `width` / `height` for a fill root, `round` |
+| `toCSS(tree)`                         | the tree with a flexbox style object per node                    |
+| `toHTML(tree, { paths?, indent? })`   | nested divs with inline styles                                   |
+| `toStylesheet(tree, { prefix? })`     | `{ html, css }` with shared classes instead of inline styles     |
+| `validate(tree, options?)`            | combinations that `layout()` quietly rewrites                    |
+| `flatten(box)` / `findById(box, id)`  | absolute boxes with paths / look one up                          |
+| `createDomMeasurer(document?)`        | text measuring in a browser, matches the export                  |
+| `createMonoMeasurer(charWidth?, lineHeight?)` | fixed-width text measuring for tests and node            |
+
 ## Sandbox
 
 ```sh
