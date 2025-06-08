@@ -49,6 +49,7 @@ export interface OutlineActions {
   add: (type: LayoutNode['type']) => void;
   remove: () => void;
   move: (delta: -1 | 1) => void;
+  duplicate: () => void;
 }
 
 export function Outline({
@@ -73,13 +74,16 @@ export function Outline({
         <Row node={tree} path="r" depth={0} selected={selected} onSelect={onSelect} />
       </ul>
       <div className="outline-bar">
-        <button onClick={() => actions.move(-1)} title="move up">
+        <button onClick={() => actions.move(-1)} title="move up (alt + ↑)">
           ↑
         </button>
-        <button onClick={() => actions.move(1)} title="move down">
+        <button onClick={() => actions.move(1)} title="move down (alt + ↓)">
           ↓
         </button>
-        <button onClick={actions.remove} disabled={selected === 'r'}>
+        <button onClick={actions.duplicate} disabled={selected === 'r'} title="ctrl/cmd + d">
+          duplicate
+        </button>
+        <button onClick={actions.remove} disabled={selected === 'r'} title="delete">
           delete
         </button>
       </div>

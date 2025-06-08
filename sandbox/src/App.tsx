@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createDomMeasurer, layout, validate, type LayoutNode } from '../../src/index.js';
 import { Canvas } from './Canvas';
 import { ExportPanel } from './ExportPanel';
@@ -8,7 +8,7 @@ import { Inspector } from './Inspector';
 import { presets } from './presets';
 import { boxAt } from './boxes';
 import { Outline, type OutlineActions } from './Outline';
-import { appendTo, getAt, move, parentPath, removeAt, updateAt } from './tree';
+import { appendTo, duplicate, getAt, move, parentPath, removeAt, updateAt } from './tree';
 import './styles.css';
 
 export function App() {
@@ -60,7 +60,32 @@ export function App() {
       setTree(next);
       setSelected(path);
     },
+    duplicate() {
+      const [next, path] = duplicate(tree, selected);
+      setTree(next);
+      setSelected(path);
+    },
   };
+
+  // keyboard: delete, escape (select parent), alt+up/down (reorder), ctrl/cmd+d (duplicate)
+  const keys = useRef(actions);
+  keys.current = actions;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('input, textarea, select')) return;
+      const a = keys.current;
+      if (e.key === 'Delete' || e.key === 'Backspace') a.remove();
+      else if (e.key === 'Escape') setSelected((s) => parentPath(s) || 'r');
+      else if (e.altKey && e.key === 'ArrowUp') a.move(-1);
+      else if (e.altKey && e.key === 'ArrowDown') a.move(1);
+      else if ((e.ctrlKey || e.metaKey) && e.key === 'd') a.duplicate();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
     <div className="app">

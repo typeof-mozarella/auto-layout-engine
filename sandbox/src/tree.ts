@@ -69,3 +69,17 @@ export function move(root: LayoutNode, path: string, delta: -1 | 1): [LayoutNode
   });
   return [next, `${parentPath(path)}.${j}`];
 }
+
+/** inserts a copy right after the node, returns the new tree and the copy's path */
+export function duplicate(root: LayoutNode, path: string): [LayoutNode, string] {
+  if (path === 'r') return [root, path];
+  const i = lastIndex(path);
+  const copy = structuredClone(getAt(root, path)!);
+  if (copy.id) copy.id += '-copy';
+  const next = updateAt(root, parentPath(path), (p) => {
+    const children = ((p as FrameNode).children ?? []).slice();
+    children.splice(i + 1, 0, copy);
+    return { ...(p as FrameNode), children };
+  });
+  return [next, `${parentPath(path)}.${i + 1}`];
+}
