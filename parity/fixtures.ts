@@ -361,4 +361,24 @@ export const fixtures: Record<string, LayoutNode> = {
       },
     ],
   },
+
+  'text: min / max width': {
+    type: 'frame',
+    direction: 'column',
+    gap: 8,
+    padding: 8,
+    children: [
+      text('max width makes hug text wrap after all', { maxWidth: 120 }),
+      text('min', { minWidth: 80 }),
+      {
+        type: 'frame',
+        width: 300,
+        gap: 8,
+        children: [
+          text('fill but at most 100px wide, so it wraps', { width: 'fill', maxWidth: 100 }),
+          text('takes the rest', { width: 'fill', minWidth: 60 }),
+        ],
+      },
+    ],
+  },
 };

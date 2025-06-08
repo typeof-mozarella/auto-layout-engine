@@ -74,6 +74,11 @@ describe('text', () => {
     expect(b.height).toBe(40);
   });
 
+  it('maxWidth makes hug text wrap', () => {
+    const b = layout({ type: 'text', text: 'aaa bbb ccc', maxWidth: 70 }, { measureText });
+    expect([b.width, b.height]).toEqual([70, 40]);
+  });
+
   it('per-node measure wins', () => {
     const b = layout(
       { type: 'text', text: 'x', measure: () => ({ width: 7, height: 9 }) },
