@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Align, Issue, LayoutNode, Sizing } from '../../src/index.js';
 
 type Patch = Record<string, unknown>;
@@ -12,12 +12,35 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Num({ value, onChange }: { value: number | undefined; onChange: (v?: number) => void }) {
+/**
+ * Keeps what you type locally and only reports complete numbers, so clearing
+ * a field to type a new value doesn't collapse the node to 0 on the way.
+ * `required` fields never report undefined.
+ */
+function Num({
+  value,
+  onChange,
+  required = false,
+}: {
+  value: number | undefined;
+  onChange: (v?: number) => void;
+  required?: boolean;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = (text: string) => {
+    if (text === '') {
+      if (!required) onChange(undefined);
+    } else if (Number.isFinite(Number(text))) onChange(Number(text));
+  };
   return (
     <input
       type="number"
-      value={value ?? ''}
-      onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+      value={draft ?? value ?? ''}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        commit(e.target.value);
+      }}
+      onBlur={() => setDraft(null)}
     />
   );
 }
@@ -62,7 +85,9 @@ function SizingField({
         options={['fixed', 'hug', 'fill'] as const}
         onChange={(m) => onChange(m === 'fixed' ? Math.round(current) : m)}
       />
-      {typeof value === 'number' && <Num value={value} onChange={(v) => onChange(v ?? 0)} />}
+      {typeof value === 'number' && (
+        <Num value={value} required onChange={(v) => v !== undefined && onChange(v)} />
+      )}
     </Field>
   );
 }
