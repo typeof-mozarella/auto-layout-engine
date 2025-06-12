@@ -36,6 +36,17 @@ describe('validate', () => {
     ]);
   });
 
+  it('follows the cascade', () => {
+    const issues = validate({
+      type: 'frame',
+      children: [{ type: 'frame', width: 'fill', children: [{ type: 'box', width: 'fill' }] }],
+    });
+    expect(issues.map((i) => [i.path, i.code])).toEqual([
+      ['r.0', 'fill-in-hug'],
+      ['r.0.0', 'fill-in-hug'],
+    ]);
+  });
+
   it('absolute children are not in the flow', () => {
     expect(
       codes({ type: 'frame', children: [{ type: 'box', width: 'fill', position: 'absolute' }] }),

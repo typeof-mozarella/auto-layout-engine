@@ -1,3 +1,4 @@
+import { resolveTree, type RNode } from './resolve.js';
 import type { LayoutNode, LayoutOptions } from './types.js';
 
 export interface Issue {
@@ -20,7 +21,18 @@ export function validate(root: LayoutNode, opts: LayoutOptions = {}): Issue[] {
   if (root.height === 'fill' && opts.height === undefined)
     add('r', 'root-fill', 'root height is fill but no height was given, it hugs');
 
-  const walk = (n: LayoutNode, path: string) => {
+  // compare against the resolved tree, so a fill that only hugs because its
+  // parent was rewritten first (fill in fill in hug) is reported too
+  const walk = (n: LayoutNode, r: RNode, path: string) => {
+    if (path !== 'r' && n.position !== 'absolute') {
+      for (const [axis, key] of [
+        ['width', 'w'],
+        ['height', 'h'],
+      ] as const) {
+        if (n[axis] === 'fill' && r[key] === 'hug')
+          add(path, 'fill-in-hug', `${axis} is fill inside a frame that hugs, it hugs too`);
+      }
+    }
     if (n.minWidth !== undefined && n.maxWidth !== undefined && n.minWidth > n.maxWidth)
       add(path, 'min-max', 'minWidth > maxWidth, min wins');
     if (n.minHeight !== undefined && n.maxHeight !== undefined && n.minHeight > n.maxHeight)
@@ -36,16 +48,8 @@ export function validate(root: LayoutNode, opts: LayoutOptions = {}): Issue[] {
     if (!n.wrap && (n.crossGap !== undefined || n.alignContent !== undefined))
       add(path, 'no-wrap', 'crossGap / alignContent do nothing without wrap');
 
-    n.children?.forEach((c, i) => {
-      const cp = `${path}.${i}`;
-      if (c.position !== 'absolute') {
-        const main = row ? 'width' : 'height';
-        if (c[main] === 'fill' && (n[main] ?? 'hug') === 'hug')
-          add(cp, 'fill-in-hug', `${main} is fill inside a frame that hugs, it hugs too`);
-      }
-      walk(c, cp);
-    });
+    n.children?.forEach((c, i) => walk(c, r.children[i], `${path}.${i}`));
   };
-  walk(root, 'r');
+  walk(root, resolveTree(root, opts), 'r');
   return issues;
 }
