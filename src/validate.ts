@@ -45,6 +45,13 @@ export function validate(root: LayoutNode, opts: LayoutOptions = {}): Issue[] {
 
     const row = (n.direction ?? 'row') === 'row';
     if (n.wrap && !row) add(path, 'wrap-column', 'wrap only works on row frames, ignored');
+    if (n.wrap && row) {
+      // lines break on the size before growing, which is minWidth for fill items
+      n.children?.forEach((c, i) => {
+        if (c.position !== 'absolute' && c.width === 'fill' && !c.minWidth)
+          add(`${path}.${i}`, 'fill-wrap', 'fill in a wrapping row without minWidth never wraps');
+      });
+    }
     if (!n.wrap && (n.crossGap !== undefined || n.alignContent !== undefined))
       add(path, 'no-wrap', 'crossGap / alignContent do nothing without wrap');
 

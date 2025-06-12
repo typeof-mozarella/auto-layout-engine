@@ -58,6 +58,20 @@ describe('validate', () => {
     expect(codes({ type: 'frame', crossGap: 4 })).toEqual(['no-wrap']);
   });
 
+  it('fill items in a wrapping row want a minWidth', () => {
+    expect(
+      codes({
+        type: 'frame',
+        width: 300,
+        wrap: true,
+        children: [
+          { type: 'box', width: 'fill' },
+          { type: 'box', width: 'fill', minWidth: 100 },
+        ],
+      }),
+    ).toEqual(['fill-wrap']);
+  });
+
   it('root fill without a size', () => {
     expect(codes({ type: 'frame', width: 'fill' })).toEqual(['root-fill']);
     expect(codes({ type: 'frame', width: 'fill' }, { width: 100 })).toEqual([]);
