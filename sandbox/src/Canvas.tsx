@@ -115,10 +115,12 @@ function Handles({
 function Overlay({
   tree,
   root,
+  zoom,
   onDiff,
 }: {
   tree: LayoutNode;
   root: LayoutBox;
+  zoom: number;
   onDiff: (count: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -130,12 +132,13 @@ function Overlay({
     for (const b of flatten(root)) {
       const r = el.querySelector(`[data-path="${b.path}"]`)?.getBoundingClientRect();
       if (!r) continue;
-      const got = [r.left - o.left, r.top - o.top, r.width, r.height];
+      // client rects include the stage's scale, the engine's boxes don't
+      const got = [r.left - o.left, r.top - o.top, r.width, r.height].map((v) => v / zoom);
       const want = [b.x, b.y, b.width, b.height];
       if (got.some((v, i) => Math.abs(v - want[i]) > 0.5)) diff++;
     }
     onDiff(diff);
-  }, [html, root, onDiff]);
+  }, [html, root, zoom, onDiff]);
   return <div ref={ref} className="overlay" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
@@ -170,7 +173,7 @@ export function Canvas({
       }}
     >
       <div className="stage" style={{ transform: `scale(${zoom})` }}>
-        {overlay && <Overlay tree={tree} root={root} onDiff={onDiff} />}
+        {overlay && <Overlay tree={tree} root={root} zoom={zoom} onDiff={onDiff} />}
         <Node box={root} path="r" selected={selected} onSelect={onSelect} />
         <Handles box={root} zoom={zoom} onResize={onResize} />
       </div>
