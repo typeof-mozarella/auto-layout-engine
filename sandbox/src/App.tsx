@@ -22,6 +22,8 @@ export function App() {
   const [selected, setSelected] = useState('r');
   const [overlay, setOverlay] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [zoom, setZoomRaw] = useState(1);
+  const setZoom = useCallback((z: number) => setZoomRaw(Math.min(4, Math.max(0.25, z))), []);
   const [diff, setDiff] = useState(0);
   const onDiff = useCallback((n: number) => setDiff(n), []);
   const measureText = useMemo(() => createDomMeasurer(), []);
@@ -99,6 +101,11 @@ export function App() {
         <span className="muted">
           {Math.round(result.width)} × {Math.round(result.height)}
         </span>
+        <span className="zoom">
+          <button onClick={() => setZoom(zoom / 1.25)}>−</button>
+          <button onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</button>
+          <button onClick={() => setZoom(zoom * 1.25)}>+</button>
+        </span>
         <button onClick={() => setImporting(true)}>import json</button>
         <span className="spacer" />
         <label className="check">
@@ -119,6 +126,8 @@ export function App() {
             root={result}
             selected={selected}
             overlay={overlay}
+            zoom={zoom}
+            onZoom={setZoom}
             onDiff={onDiff}
             onSelect={setSelected}
             onResize={(size) => setTree((t) => ({ ...t, ...size }))}

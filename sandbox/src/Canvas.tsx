@@ -62,7 +62,15 @@ interface Drag {
 
 export type Resize = { width?: number; height?: number };
 
-function Handles({ box, onResize }: { box: LayoutBox; onResize: (size: Resize) => void }) {
+function Handles({
+  box,
+  zoom,
+  onResize,
+}: {
+  box: LayoutBox;
+  zoom: number;
+  onResize: (size: Resize) => void;
+}) {
   const [drag, setDrag] = useState<Drag | null>(null);
 
   const down = (edge: Edge) => (e: React.PointerEvent) => {
@@ -77,9 +85,9 @@ function Handles({ box, onResize }: { box: LayoutBox; onResize: (size: Resize) =
     const size: Resize = {};
     // only the dragged axis becomes fixed
     if (drag.edge !== 'bottom')
-      size.width = Math.max(0, Math.round(drag.width + e.clientX - drag.x));
+      size.width = Math.max(0, Math.round(drag.width + (e.clientX - drag.x) / zoom));
     if (drag.edge !== 'right')
-      size.height = Math.max(0, Math.round(drag.height + e.clientY - drag.y));
+      size.height = Math.max(0, Math.round(drag.height + (e.clientY - drag.y) / zoom));
     onResize(size);
   };
   const up = () => setDrag(null);
@@ -136,24 +144,35 @@ export function Canvas({
   root,
   selected,
   overlay,
+  zoom,
   onSelect,
   onResize,
   onDiff,
+  onZoom,
 }: {
   tree: LayoutNode;
   root: LayoutBox;
   selected: string;
   overlay: boolean;
+  zoom: number;
   onSelect: (path: string) => void;
   onResize: (size: Resize) => void;
   onDiff: (count: number) => void;
+  onZoom: (zoom: number) => void;
 }) {
   return (
-    <div className="canvas" onPointerDown={() => onSelect('r')}>
-      <div className="stage">
+    <div
+      className="canvas"
+      onPointerDown={() => onSelect('r')}
+      onWheel={(e) => {
+        if (!e.ctrlKey && !e.metaKey) return;
+        onZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+      }}
+    >
+      <div className="stage" style={{ transform: `scale(${zoom})` }}>
         {overlay && <Overlay tree={tree} root={root} onDiff={onDiff} />}
         <Node box={root} path="r" selected={selected} onSelect={onSelect} />
-        <Handles box={root} onResize={onResize} />
+        <Handles box={root} zoom={zoom} onResize={onResize} />
       </div>
     </div>
   );

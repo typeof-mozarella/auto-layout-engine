@@ -41,6 +41,7 @@ body {
 .stage {
   position: relative;
   margin: 40px;
+  transform-origin: 0 0;
 }
 
 .node {
@@ -415,4 +416,17 @@ body {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 8px;
+}
+
+.zoom {
+  display: inline-flex;
+}
+
+.zoom button {
+  min-width: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom button:nth-child(2) {
+  min-width: 52px;
 }
