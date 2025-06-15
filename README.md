@@ -98,7 +98,13 @@ npm run dev
 
 A small React app (`sandbox/`): pick a preset, drag the frame's edges to
 resize it, edit any node in the inspector, add / remove / reorder children,
-look at the exported HTML.
+look at the exported HTML (inline or with classes) or the JSON. The tree lives
+in the URL hash, so a layout can be shared as a link, and a failing fuzz seed
+(`seed-N.json` from the Playwright report) can be pasted into "import json".
+
+Keys: `Delete` removes the selected node, `Esc` selects the parent,
+`Alt + ↑ / ↓` moves it among its siblings, `Ctrl / Cmd + D` duplicates it,
+`Ctrl + wheel` zooms.
 
 ![the card preset dragged wider, the text re-wraps](docs/img/resize.png)
 
