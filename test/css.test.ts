@@ -96,6 +96,50 @@ describe('toCSS', () => {
   });
 });
 
+describe('toCSS: edges', () => {
+  it('root fill is 100%', () => {
+    const c = toCSS({ type: 'frame', width: 'fill', height: 'fill' }, { width: 10, height: 10 });
+    expect(c.style).toMatchObject({ width: '100%', height: '100%' });
+  });
+
+  it('centered absolute hug box gets max-content on both axes', () => {
+    const c = toCSS({
+      type: 'frame',
+      width: 100,
+      height: 100,
+      children: [{ type: 'frame', position: 'absolute', center: 'both' }],
+    });
+    expect(c.children[0].style).toMatchObject({
+      position: 'absolute',
+      width: 'max-content',
+      height: 'max-content',
+      left: '0px',
+      right: '0px',
+      top: '0px',
+      bottom: '0px',
+      'margin-left': 'auto',
+      'margin-right': 'auto',
+      'margin-top': 'auto',
+      'margin-bottom': 'auto',
+    });
+  });
+
+  it("crossGap: 'auto' -> align-content: space-between", () => {
+    const c = toCSS({ type: 'frame', wrap: true, crossGap: 'auto' });
+    expect(c.style['align-content']).toBe('space-between');
+    expect(c.style['row-gap']).toBeUndefined();
+  });
+
+  it('fill child with a min keeps it instead of 0', () => {
+    const c = toCSS({
+      type: 'frame',
+      width: 100,
+      children: [{ type: 'box', width: 'fill', minWidth: 30 }],
+    });
+    expect(c.children[0].style['min-width']).toBe('30px');
+  });
+});
+
 describe('toHTML', () => {
   it('nests and escapes', () => {
     const html = toHTML({
