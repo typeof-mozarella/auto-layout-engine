@@ -149,8 +149,9 @@ In a column, widths come first: fixed, intrinsic for hug, the frame's inner
 width for fill (stretch). Then the heights are flexed exactly like widths in a
 row: the base of a hug child is its content height at the width it got.
 
-Results are cached per `(node, width)`. In a deep tree the same question
-comes up from every ancestor's pass.
+Results are cached per `(node, width)`, intrinsic widths per node. In a deep
+tree the same question comes up from every ancestor's pass, and wrapping asks
+for every child's width once to break lines and again per line.
 
 ## 7. Alignment
 
@@ -201,3 +202,29 @@ All of these were bugs at some point, found by rendering the export in Chromium:
   ones don't
 - the DOM text measurer has to key its cache on the font too (same words, two
   sizes)
+
+## 11. Rounding
+
+Everything above is done in floating point, like Figma and unlike the
+browser (which uses 1/64px units, hence the 0.1px tolerance in the parity
+tests). `layout(tree, { round: true })` snaps the finished tree to whole
+pixels afterwards. It rounds absolute **edges**, not positions and sizes on
+their own: three thirds of 100 become 33 / 34 / 33 and still touch, instead of
+33 / 33 / 33 with a hole before the last one. The CSS export is never rounded.
+
+## 12. validate()
+
+`validate(tree)` runs `resolveTree()` and compares the result with the input,
+so it reports exactly what step 1 rewrote (including the cascade), plus a few
+things that are legal but almost certainly not what you meant:
+
+| code             | what                                                            |
+| ---------------- | --------------------------------------------------------------- |
+| `fill-in-hug`    | fill inside a parent that hugs on that axis, hugs instead       |
+| `root-fill`      | fill root without `options.width` / `height`, hugs instead      |
+| `wrap-column`    | wrap on a column, ignored                                       |
+| `no-wrap`        | `crossGap` / `alignContent` without wrap, do nothing            |
+| `fill-wrap`      | fill child of a wrapping row without `minWidth`, never wraps    |
+| `min-max`        | min > max, min wins                                             |
+| `center-in-flow` | `center` on a node that isn't absolute                          |
+| `no-measure`     | text node and no measure function, `layout()` would throw       |
