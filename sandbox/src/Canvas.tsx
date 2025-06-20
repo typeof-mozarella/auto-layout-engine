@@ -175,6 +175,7 @@ export function Canvas({
       <div className="stage" style={{ transform: `scale(${zoom})` }}>
         {overlay && <Overlay tree={tree} root={root} zoom={zoom} onDiff={onDiff} />}
         <Node box={root} path="r" selected={selected} onSelect={onSelect} />
+        {/* TODO handles on the selected node too, only the root can be dragged */}
         <Handles box={root} zoom={zoom} onResize={onResize} />
       </div>
     </div>

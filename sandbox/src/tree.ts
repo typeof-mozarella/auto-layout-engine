@@ -1,4 +1,4 @@
-import type { FrameNode, LayoutNode } from '../../src/index.js';
+import type { FrameNode, LayoutBox, LayoutNode } from '../../src/index.js';
 
 // paths look like flatten()'s: 'r' is the root, 'r.0.2' the third child of its first child
 
@@ -7,6 +7,13 @@ const indices = (path: string) =>
     .split('.')
     .slice(1)
     .map((i) => Number(i));
+
+/** same path, in layout()'s output */
+export function boxAt(root: LayoutBox, path: string): LayoutBox | undefined {
+  let b: LayoutBox | undefined = root;
+  for (const i of indices(path)) b = b?.children[i];
+  return b;
+}
 
 export function getAt(root: LayoutNode, path: string): LayoutNode | undefined {
   let n: LayoutNode | undefined = root;

@@ -6,9 +6,8 @@ import { ImportDialog } from './ImportDialog';
 import { decode, encode } from './hash';
 import { Inspector } from './Inspector';
 import { presets } from './presets';
-import { boxAt } from './boxes';
 import { Outline, type OutlineActions } from './Outline';
-import { appendTo, duplicate, getAt, move, parentPath, removeAt, updateAt } from './tree';
+import { appendTo, boxAt, duplicate, getAt, move, parentPath, removeAt, updateAt } from './tree';
 import './styles.css';
 
 export function App() {
