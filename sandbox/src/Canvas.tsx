@@ -109,7 +109,7 @@ function Handles({
 }
 
 /**
- * The exported HTML rendered by the browser, under the engine's boxes.
+ * The exported HTML rendered by the browser, on top of the engine's boxes.
  * Reports how many boxes differ by more than half a pixel.
  */
 function Overlay({

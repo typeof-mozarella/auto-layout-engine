@@ -108,8 +108,8 @@ Keys: `Delete` removes the selected node, `Esc` selects the parent,
 
 ![the card preset dragged wider, the text re-wraps](docs/img/resize.png)
 
-"browser overlay" renders that HTML under the engine's boxes (dashed red) and
-tells you if anything is off:
+"browser overlay" renders that HTML on top of the engine's boxes (dashed red)
+and tells you if anything is off:
 
 ![tags preset with the browser overlay on](docs/img/overlay.png)
 

@@ -345,6 +345,8 @@ body {
   position: absolute;
   left: 0;
   top: 0;
+  /* on top: the root frame has an opaque fill since the canvas restyle */
+  z-index: 2;
   pointer-events: none;
 }
 
