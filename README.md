@@ -128,7 +128,7 @@ random trees from `parity/fuzz.ts`:
 three real bugs on its first run, see [docs/algorithm.md](docs/algorithm.md#10-things-the-parity-tests-taught-me).
 
 The browsers come from the official Playwright image, so the easiest way to
-run it is inside `mcr.microsoft.com/playwright:v1.51.1-noble` (same version as
+run it is inside `mcr.microsoft.com/playwright:v1.53.2-noble` (same version as
 `@playwright/test` in package.json).
 
 ## Performance

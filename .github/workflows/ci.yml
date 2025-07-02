@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     # browsers + fonts come from the image, keep the tag in sync with @playwright/test
     container:
-      image: mcr.microsoft.com/playwright:v1.51.1-noble
+      image: mcr.microsoft.com/playwright:v1.53.2-noble
     steps:
       - uses: actions/checkout@v4
       - run: npm ci --ignore-scripts
