@@ -15,18 +15,28 @@ before 1.0 can break things between minors.
 - Sandbox: JSON tab and import, the tree is kept in the URL hash, keyboard
   shortcuts, duplicate, a classes + css export tab.
 - `npm run bench` (vitest bench), `npm run screenshots` for the README images.
-- `docs/differences-from-figma.md`.
+- `docs/differences-from-figma.md`, rounding and the validate codes in
+  `docs/algorithm.md`.
+- `validate()`: `fill-wrap` for fill children of a wrapping row without a
+  `minWidth` (they never wrap).
+- Sandbox: zoom (buttons, ctrl + wheel).
 
 ### Changed
 
 - Intrinsic widths are cached per node: wrapping 1000 items got ~40% faster.
 - Parity tolerance is 0.1px (was 0.5px), CI runs 500 fuzz seeds.
+- `validate()` compares against the resolved tree, so fill inside fill inside
+  hug is reported on both levels.
+- Playwright 1.53.2 (CI image `mcr.microsoft.com/playwright:v1.53.2-noble`).
 
 ### Fixed
 
 - Sandbox: resizing kept going only while the pointer stayed on the handle,
   and dragging one edge fixed both sizes.
 - Sandbox: text with characters outside latin-1 broke the URL hash.
+- Sandbox: clearing a number field set it to 0 while typing.
+- Sandbox: the overlay reported every box as different when zoomed, and was
+  drawn under the root frame's fill.
 
 ## [0.2.0] - 2025-05-11
 
