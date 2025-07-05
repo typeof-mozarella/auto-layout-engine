@@ -3,7 +3,7 @@
 Loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions
 before 1.0 can break things between minors.
 
-## [Unreleased]
+## [0.3.0] - 2025-07-05
 
 ### Added
 
