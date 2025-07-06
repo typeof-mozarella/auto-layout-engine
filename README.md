@@ -166,6 +166,18 @@ npm run build         # library -> dist/
 npm run build:sandbox # sandbox -> dist-sandbox/
 ```
 
+## Status
+
+Usable for what it does, still 0.x: the node format may change between minors
+(the changelog says when). Things I'd like to get to, roughly in order:
+
+- resize handles on any selected node in the sandbox, not just the root
+- text truncation / max lines
+- baseline alignment (tried in June, reverted, see the changelog and
+  `git log --grep baseline`)
+- per-child `alignSelf`
+- an npm release once the API settles
+
 ## License
 
 MIT
