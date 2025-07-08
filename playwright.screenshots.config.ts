@@ -13,5 +13,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run build:sandbox && npm run preview -- --port 4173 --strictPort',
     url: 'http://localhost:4173',
+    // a preview that's already running (npm run preview) is fine locally
+    reuseExistingServer: !process.env.CI,
   },
 });
