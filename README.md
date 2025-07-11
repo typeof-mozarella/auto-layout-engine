@@ -127,6 +127,9 @@ random trees from `parity/fuzz.ts`:
 `FUZZ_SEEDS=2000 npm run test:parity` for a longer run. The fuzz test found
 three real bugs on its first run, see [docs/algorithm.md](docs/algorithm.md#10-things-the-parity-tests-taught-me).
 
+As of July 2025 that is Chromium 138 (Playwright 1.53.2); earlier versions
+were checked against Chromium 134 (Playwright 1.51.1) with the same results.
+
 The browsers come from the official Playwright image, so the easiest way to
 run it is inside `mcr.microsoft.com/playwright:v1.53.2-noble` (same version as
 `@playwright/test` in package.json).
@@ -173,8 +176,7 @@ Usable for what it does, still 0.x: the node format may change between minors
 
 - resize handles on any selected node in the sandbox, not just the root
 - text truncation / max lines
-- baseline alignment (tried in June, reverted, see the changelog and
-  `git log --grep baseline`)
+- baseline alignment (tried in June and reverted, the revert commit says why)
 - per-child `alignSelf`
 - an npm release once the API settles
 
